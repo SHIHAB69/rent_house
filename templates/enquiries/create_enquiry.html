@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Send Enquiry - RentHouse{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Send Enquiry</h1>
+            <p>Contact the owner about this property</p>
+        </div>
+
+        <div class="card" style="margin-bottom: 2rem;">
+            <div class="card-body">
+                <h3>{{ property.title }}</h3>
+                <p><strong>Property ID:</strong> {{ property.property_id }}</p>
+                <p><strong>Location:</strong> {{ property.sub_area.name }}, {{ property.sub_area.area.name }}</p>
+                <p><strong>Monthly Rent:</strong> ৳{{ property.monthly_rent|floatformat:0 }}</p>
+            </div>
+        </div>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="{{ form.subject.id_for_label }}" class="form-label">Subject *</label>
+                {{ form.subject }}
+                {% if form.subject.errors %}
+                    <div class="form-error">{{ form.subject.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.message.id_for_label }}" class="form-label">Message *</label>
+                {{ form.message }}
+                {% if form.message.errors %}
+                    <div class="form-error">{{ form.message.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <a href="{% url 'listings:property_detail' pk=property.pk %}" class="btn btn-outline" style="flex: 1;">Cancel</a>
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Send Enquiry</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

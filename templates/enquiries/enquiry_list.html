@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Enquiries - RentHouse{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/listings.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="property-form-section">
+        <h2 class="property-form-title">{{ title }}</h2>
+
+        <div style="margin-bottom: 2rem;">
+            <a href="{% url 'enquiries:enquiry_list' %}?type=sent" 
+               class="btn {% if enquiry_type == 'sent' %}btn-primary{% else %}btn-outline{% endif %}">
+                Sent Enquiries
+            </a>
+            <a href="{% url 'enquiries:enquiry_list' %}?type=received" 
+               class="btn {% if enquiry_type == 'received' %}btn-primary{% else %}btn-outline{% endif %}">
+                Received Enquiries
+            </a>
+        </div>
+
+        {% if enquiries %}
+            <div class="properties-grid" style="grid-template-columns: 1fr;">
+                {% for enquiry in enquiries %}
+                    <div class="card">
+                        <div class="card-body">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                                <div>
+                                    <h3>{{ enquiry.subject }}</h3>
+                                    <p style="color: var(--text-secondary); margin-top: 0.5rem;">
+                                        {% if enquiry_type == 'sent' %}
+                                            To: {{ enquiry.to_user.username }} | 
+                                            Property: <a href="{% url 'listings:property_detail' pk=enquiry.property.pk %}">{{ enquiry.property.title }}</a>
+                                        {% else %}
+                                            From: {{ enquiry.from_user.username }} | 
+                                            Property: <a href="{% url 'listings:property_detail' pk=enquiry.property.pk %}">{{ enquiry.property.title }}</a>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <span class="property-card-badge" style="background-color: {% if enquiry.status == 'PENDING' %}#f59e0b{% elif enquiry.status == 'REPLIED' %}var(--secondary-color){% else %}var(--text-secondary){% endif %};">
+                                    {{ enquiry.get_status_display }}
+                                </span>
+                            </div>
+                            
+                            <p style="white-space: pre-line; margin-bottom: 1rem;">{{ enquiry.message }}</p>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                                <span style="color: var(--text-secondary); font-size: 0.875rem;">
+                                    {{ enquiry.created_at|date:"F d, Y g:i A" }}
+                                </span>
+                                <a href="{% url 'listings:property_detail' pk=enquiry.property.pk %}" class="btn btn-sm btn-primary">
+                                    View Property
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">📧</div>
+                <h2 class="empty-state-title">No enquiries found</h2>
+                <p class="empty-state-text">
+                    {% if enquiry_type == 'sent' %}
+                        You haven't sent any enquiries yet.
+                    {% else %}
+                        You haven't received any enquiries yet.
+                    {% endif %}
+                </p>
+                {% if enquiry_type == 'sent' %}
+                    <a href="{% url 'listings:property_list' %}" class="btn btn-primary">Browse Properties</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

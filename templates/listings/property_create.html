@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Post Property - RentHouse{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/listings.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="property-form-container">
+    <div class="property-form-section">
+        <h2 class="property-form-title">Post a New Property</h2>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <!-- Basic Information -->
+            <div class="form-section">
+                <h3 class="form-section-title">Basic Information</h3>
+                
+                <div class="form-group">
+                    <label for="{{ form.title.id_for_label }}" class="form-label">Property Title *</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                        <div class="form-error">{{ form.title.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.description.id_for_label }}" class="form-label">Description *</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                        <div class="form-error">{{ form.description.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.property_type.id_for_label }}" class="form-label">Property Type *</label>
+                        {{ form.property_type }}
+                        {% if form.property_type.errors %}
+                            <div class="form-error">{{ form.property_type.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.category.id_for_label }}" class="form-label">Category *</label>
+                        {{ form.category }}
+                        {% if form.category.errors %}
+                            <div class="form-error">{{ form.category.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Location -->
+            <div class="form-section">
+                <h3 class="form-section-title">Location</h3>
+                
+                <div class="form-group">
+                    <label for="{{ form.sub_area.id_for_label }}" class="form-label">Sub Area *</label>
+                    {{ form.sub_area }}
+                    {% if form.sub_area.errors %}
+                        <div class="form-error">{{ form.sub_area.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.sector_no.id_for_label }}" class="form-label">Sector No</label>
+                        {{ form.sector_no }}
+                        {% if form.sector_no.errors %}
+                            <div class="form-error">{{ form.sector_no.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.road_no.id_for_label }}" class="form-label">Road No</label>
+                        {{ form.road_no }}
+                        {% if form.road_no.errors %}
+                            <div class="form-error">{{ form.road_no.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.house_no.id_for_label }}" class="form-label">House No</label>
+                        {{ form.house_no }}
+                        {% if form.house_no.errors %}
+                            <div class="form-error">{{ form.house_no.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.floor_no.id_for_label }}" class="form-label">Floor</label>
+                        {{ form.floor_no }}
+                        {% if form.floor_no.errors %}
+                            <div class="form-error">{{ form.floor_no.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.short_address.id_for_label }}" class="form-label">Short Address / Landmark *</label>
+                    {{ form.short_address }}
+                    {% if form.short_address.errors %}
+                        <div class="form-error">{{ form.short_address.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Property Details -->
+            <div class="form-section">
+                <h3 class="form-section-title">Property Details</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.bedrooms.id_for_label }}" class="form-label">Bedrooms *</label>
+                        {{ form.bedrooms }}
+                        {% if form.bedrooms.errors %}
+                            <div class="form-error">{{ form.bedrooms.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.bathrooms.id_for_label }}" class="form-label">Bathrooms *</label>
+                        {{ form.bathrooms }}
+                        {% if form.bathrooms.errors %}
+                            <div class="form-error">{{ form.bathrooms.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.balconies.id_for_label }}" class="form-label">Balconies</label>
+                        {{ form.balconies }}
+                        {% if form.balconies.errors %}
+                            <div class="form-error">{{ form.balconies.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.size_sqft.id_for_label }}" class="form-label">Size (sqft) *</label>
+                        {{ form.size_sqft }}
+                        {% if form.size_sqft.errors %}
+                            <div class="form-error">{{ form.size_sqft.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rent Information -->
+            <div class="form-section">
+                <h3 class="form-section-title">Rent Information</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.monthly_rent.id_for_label }}" class="form-label">Monthly Rent (BDT) *</label>
+                        {{ form.monthly_rent }}
+                        {% if form.monthly_rent.errors %}
+                            <div class="form-error">{{ form.monthly_rent.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.advance_payment.id_for_label }}" class="form-label">Advance Payment (BDT)</label>
+                        {{ form.advance_payment }}
+                        {% if form.advance_payment.errors %}
+                            <div class="form-error">{{ form.advance_payment.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.gender_preference.id_for_label }}" class="form-label">Gender Preference</label>
+                        {{ form.gender_preference }}
+                        {% if form.gender_preference.errors %}
+                            <div class="form-error">{{ form.gender_preference.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.available_from.id_for_label }}" class="form-label">Available From *</label>
+                        {{ form.available_from }}
+                        {% if form.available_from.errors %}
+                            <div class="form-error">{{ form.available_from.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="form-section">
+                <h3 class="form-section-title">Contact Information</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.contact_phone.id_for_label }}" class="form-label">Contact Phone *</label>
+                        {{ form.contact_phone }}
+                        {% if form.contact_phone.errors %}
+                            <div class="form-error">{{ form.contact_phone.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.contact_email.id_for_label }}" class="form-label">Contact Email</label>
+                        {{ form.contact_email }}
+                        {% if form.contact_email.errors %}
+                            <div class="form-error">{{ form.contact_email.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Images -->
+            <div class="form-section">
+                <h3 class="form-section-title">Property Images</h3>
+                {{ image_formset.management_form }}
+                {% for form in image_formset %}
+                    <div class="form-group">
+                        {{ form.as_p }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                <a href="{% url 'listings:property_list' %}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn btn-primary">Post Property</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

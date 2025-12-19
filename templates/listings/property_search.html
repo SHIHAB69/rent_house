@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Search Properties - RentHouse{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/listings.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="search-filter-section">
+        <h2 style="margin-bottom: 1.5rem;">Advanced Property Search</h2>
+        
+        <form method="get">
+            <div class="form-group">
+                <label for="q" class="form-label">Search</label>
+                <input type="text" 
+                       name="q" 
+                       id="q" 
+                       class="form-input" 
+                       placeholder="Search by title, description, or location..." 
+                       value="{{ request.GET.q }}">
+            </div>
+
+            <div class="filter-row">
+                <div class="form-group">
+                    <label for="type" class="form-label">Property Type</label>
+                    <select name="type" id="type" class="form-select">
+                        <option value="">All Types</option>
+                        {% for value, label in property_types %}
+                            <option value="{{ value }}" {% if request.GET.type == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="min_rent" class="form-label">Min Rent (BDT)</label>
+                    <input type="number" 
+                           name="min_rent" 
+                           id="min_rent" 
+                           class="form-input" 
+                           placeholder="Minimum rent" 
+                           value="{{ request.GET.min_rent }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="max_rent" class="form-label">Max Rent (BDT)</label>
+                    <input type="number" 
+                           name="max_rent" 
+                           id="max_rent" 
+                           class="form-input" 
+                           placeholder="Maximum rent" 
+                           value="{{ request.GET.max_rent }}">
+                </div>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+                <button type="submit" class="btn btn-primary">Search</button>
+                <a href="{% url 'listings:property_list' %}" class="btn btn-outline">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results -->
+    {% if page_obj %}
+        <div class="properties-grid">
+            {% for property in page_obj %}
+                <a href="{% url 'listings:property_detail' pk=property.pk %}" class="property-card">
+                    <div class="property-card-image-container">
+                        <img src="{% if property.images.first %}{{ property.images.first.image.url }}{% else %}{% static 'images/placeholder.jpg' %}{% endif %}" 
+                             alt="{{ property.title }}" 
+                             class="property-card-image"
+                             onerror="this.src='{% static 'images/placeholder.jpg' %}'">
+                        {% if property.is_featured %}
+                            <div class="featured-badge">⚡</div>
+                        {% endif %}
+                    </div>
+                    <div class="property-card-body">
+                        <h3 class="property-card-title">{{ property.title }}</h3>
+                        <div class="property-card-location">
+                            📍 {{ property.sub_area.area.name }}, {{ property.sub_area.area.district.name }}
+                        </div>
+                        <div class="property-card-price">৳{{ property.monthly_rent|floatformat:0 }}/month</div>
+                        <span class="property-card-badge">{{ property.get_property_type_display }}</span>
+                        <div class="property-card-details">
+                            <div class="property-card-detail">
+                                <span>🛏️</span>
+                                <span>{{ property.bedrooms }} Bed</span>
+                            </div>
+                            <div class="property-card-detail">
+                                <span>🚿</span>
+                                <span>{{ property.bathrooms }} Bath</span>
+                            </div>
+                            <div class="property-card-detail">
+                                <span>📐</span>
+                                <span>{{ property.size_sqft }} sqft</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+
+        {% include 'partials/_pagination.html' %}
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">🔍</div>
+            <h2 class="empty-state-title">No properties found</h2>
+            <p class="empty-state-text">Try adjusting your search criteria.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

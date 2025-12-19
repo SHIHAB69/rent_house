@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delete Property - RentHouse{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/listings.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="property-form-container">
+        <div class="property-form-section">
+            <h2 class="property-form-title">Delete Property</h2>
+            
+            <div class="alert alert-warning" style="margin-bottom: 2rem;">
+                <strong>Warning:</strong> This action cannot be undone. Are you sure you want to delete this property?
+            </div>
+
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-body">
+                    <h3>{{ property.title }}</h3>
+                    <p><strong>Property ID:</strong> {{ property.property_id }}</p>
+                    <p><strong>Location:</strong> {{ property.sub_area.name }}, {{ property.sub_area.area.name }}</p>
+                    <p><strong>Monthly Rent:</strong> ৳{{ property.monthly_rent|floatformat:0 }}</p>
+                </div>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <a href="{% url 'listings:property_detail' pk=property.pk %}" class="btn btn-outline">Cancel</a>
+                    <button type="submit" class="btn btn-danger">Delete Property</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

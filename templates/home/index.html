@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_js %}
+<script>
+    // Load divisions for modal
+    document.addEventListener('DOMContentLoaded', function() {
+        // Divisions are already in the modal select
+    });
+</script>
+{% endblock %}
+
+{% block title %}THE TOLET - HOUSE RENT SOLUTION{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/listings.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Hero Banner Section -->
+<div class="hero-banner">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-image">
+                <img src="{% static 'images/hero-person.png' %}" alt="Find your perfect home" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <div style="display: none; background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%); padding: 4rem 2rem; border-radius: 16px; text-align: center;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🏠</div>
+                    <p style="font-size: 1.25rem; color: var(--text-secondary);">Welcome to THE TOLET</p>
+                </div>
+            </div>
+            <div class="hero-text">
+                <h1>আপনার স্বপ্নের বাসা খুঁজে নিন</h1>
+                <p>Find Your Perfect Home</p>
+                <p style="font-size: 1rem; color: var(--text-secondary); margin-top: 1rem;">
+                    সহজেই বাসা ভাড়া দিন বা বাসা ভাড়া খুঁজুন<br>
+                    (Easily rent out your property or find a house for rent)
+                </p>
+                <div class="hero-profiles">
+                    <div class="hero-profile-item">
+                        <div class="hero-profile-img" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+                        <span>বাসা ভাড়া খুঁজুন</span>
+                    </div>
+                    <div class="hero-profile-item">
+                        <div class="hero-profile-img" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+                        <span>বাসা ভাড়া দিন</span>
+                    </div>
+                    <div class="hero-profile-item">
+                        <div class="hero-profile-img" style="background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);"></div>
+                        <span>Find Your Home</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Properties Section -->
+<div class="featured-section">
+    <div class="container">
+        <div class="featured-header">
+            <h2>THE TOLET - HOUSE RENT SOLUTION</h2>
+            <h3>Featured Properties</h3>
+            <p>BROWSE THE BEST AVAILABLE LISTINGS.</p>
+        </div>
+
+        {% if featured_properties %}
+            <div class="properties-carousel">
+                {% for property in featured_properties %}
+                    <a href="{% url 'listings:property_detail' pk=property.pk %}" class="property-card">
+                        <div class="property-card-image-container">
+                            {% if property.images.first %}
+                                <img src="{{ property.images.first.image.url }}" 
+                                     alt="{{ property.title }}" 
+                                     class="property-card-image"
+                                     onerror="this.src='{% static 'images/placeholder.jpg' %}'">
+                            {% else %}
+                                <img src="{% static 'images/placeholder.jpg' %}" 
+                                     alt="{{ property.title }}" 
+                                     class="property-card-image">
+                            {% endif %}
+                            <div class="featured-badge">⚡</div>
+                        </div>
+                        <div class="property-card-body">
+                            <h3 class="property-card-title">{{ property.title|truncatewords:8 }}</h3>
+                            <div class="property-card-location">
+                                📍 {{ property.sub_area.name }}, {{ property.sub_area.area.name }}
+                            </div>
+                            <div class="property-card-price">৳{{ property.monthly_rent|floatformat:0 }}/month</div>
+                            <span class="property-card-badge">{{ property.get_property_type_display }}</span>
+                            <div class="property-card-details">
+                                <div class="property-card-detail">
+                                    <span>🛏️</span>
+                                    <span>{{ property.bedrooms }} Bed</span>
+                                </div>
+                                <div class="property-card-detail">
+                                    <span>🚿</span>
+                                    <span>{{ property.bathrooms }} Bath</span>
+                                </div>
+                                <div class="property-card-detail">
+                                    <span>📐</span>
+                                    <span>{{ property.size_sqft }} sqft</span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">🏠</div>
+                <h2 class="empty-state-title">No featured properties yet</h2>
+                <p class="empty-state-text">Check back soon for featured listings!</p>
+            </div>
+        {% endif %}
+
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="{% url 'listings:property_list' %}" class="btn btn-primary">Browse All Properties</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

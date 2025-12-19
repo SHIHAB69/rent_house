@@ -1,0 +1,7 @@
+Django==6.0
+djangorestframework
+django-filter
+Pillow
+python-decouple
+psycopg2-binary
+

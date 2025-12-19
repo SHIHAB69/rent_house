@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Browse Properties - RentHouse{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/listings.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Featured Properties Section (if on homepage context) -->
+    {% if featured_properties %}
+        <div class="featured-section">
+            <div class="featured-header">
+                <h2>THE TOLET - HOUSE RENT SOLUTION</h2>
+                <h3>Featured Properties</h3>
+                <p>BROWSE THE BEST AVAILABLE LISTINGS.</p>
+            </div>
+
+            <div class="properties-carousel">
+                {% for property in featured_properties %}
+                    <a href="{% url 'listings:property_detail' pk=property.pk %}" class="property-card">
+                        <div class="property-card-image-container">
+                            {% if property.images.first %}
+                                <img src="{{ property.images.first.image.url }}" 
+                                     alt="{{ property.title }}" 
+                                     class="property-card-image"
+                                     onerror="this.src='{% static 'images/placeholder.jpg' %}'">
+                            {% else %}
+                                <img src="{% static 'images/placeholder.jpg' %}" 
+                                     alt="{{ property.title }}" 
+                                     class="property-card-image">
+                            {% endif %}
+                            <div class="featured-badge">⚡</div>
+                        </div>
+                        <div class="property-card-body">
+                            <h3 class="property-card-title">{{ property.title|truncatewords:8 }}</h3>
+                            <div class="property-card-location">
+                                📍 {{ property.sub_area.name }}, {{ property.sub_area.area.name }}
+                            </div>
+                            <div class="property-card-price">৳{{ property.monthly_rent|floatformat:0 }}/month</div>
+                            <span class="property-card-badge">{{ property.get_property_type_display }}</span>
+                            <div class="property-card-details">
+                                <div class="property-card-detail">
+                                    <span>🛏️</span>
+                                    <span>{{ property.bedrooms }} Bed</span>
+                                </div>
+                                <div class="property-card-detail">
+                                    <span>🚿</span>
+                                    <span>{{ property.bathrooms }} Bath</span>
+                                </div>
+                                <div class="property-card-detail">
+                                    <span>📐</span>
+                                    <span>{{ property.size_sqft }} sqft</span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Search and Filter Section -->
+    <div class="search-filter-section">
+        <form method="get" class="search-form">
+            <input type="text" 
+                   name="search" 
+                   class="search-input" 
+                   placeholder="Search by title, description, or location..." 
+                   value="{{ search_query }}">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+
+        <form method="get" class="filter-row">
+            <div class="form-group">
+                <label for="property_type" class="form-label">Property Type</label>
+                <select name="property_type" id="property_type" class="form-select">
+                    <option value="">All Types</option>
+                    {% for value, label in property_types %}
+                        <option value="{{ value }}" {% if property_type == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="max_rent" class="form-label">Max Rent (BDT)</label>
+                <input type="number" 
+                       name="max_rent" 
+                       id="max_rent" 
+                       class="form-input" 
+                       placeholder="Maximum rent" 
+                       value="{{ max_rent }}">
+            </div>
+
+            {% if search_query %}
+                <input type="hidden" name="search" value="{{ search_query }}">
+            {% endif %}
+
+            <div class="form-group" style="display: flex; align-items: flex-end;">
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Filter</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Properties Grid -->
+    {% if page_obj %}
+        <div class="properties-grid">
+            {% for property in page_obj %}
+                <a href="{% url 'listings:property_detail' pk=property.pk %}" class="property-card">
+                    <div class="property-card-image-container">
+                        <img src="{% if property.images.first %}{{ property.images.first.image.url }}{% else %}{% static 'images/placeholder.jpg' %}{% endif %}" 
+                             alt="{{ property.title }}" 
+                             class="property-card-image"
+                             onerror="this.src='{% static 'images/placeholder.jpg' %}'">
+                        {% if property.is_featured %}
+                            <div class="featured-badge">⚡</div>
+                        {% endif %}
+                    </div>
+                    <div class="property-card-body">
+                        <h3 class="property-card-title">{{ property.title }}</h3>
+                        <div class="property-card-location">
+                            📍 {{ property.sub_area.area.name }}, {{ property.sub_area.area.district.name }}
+                        </div>
+                        <div class="property-card-price">৳{{ property.monthly_rent|floatformat:0 }}/month</div>
+                        <span class="property-card-badge">{{ property.get_property_type_display }}</span>
+                        <div class="property-card-details">
+                            <div class="property-card-detail">
+                                <span>🛏️</span>
+                                <span>{{ property.bedrooms }} Bed</span>
+                            </div>
+                            <div class="property-card-detail">
+                                <span>🚿</span>
+                                <span>{{ property.bathrooms }} Bath</span>
+                            </div>
+                            <div class="property-card-detail">
+                                <span>📐</span>
+                                <span>{{ property.size_sqft }} sqft</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% include 'partials/_pagination.html' %}
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">🔍</div>
+            <h2 class="empty-state-title">No properties found</h2>
+            <p class="empty-state-text">Try adjusting your search or filter criteria.</p>
+            {% if user.is_authenticated %}
+                <a href="{% url 'listings:property_create' %}" class="btn btn-primary">Post Your First Property</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

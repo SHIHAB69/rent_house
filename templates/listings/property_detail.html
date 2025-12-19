@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ property.title }} - RentHouse{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/listings.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="property-detail-container">
+    <div class="property-detail-header">
+        <h1 class="property-detail-title">{{ property.title }}</h1>
+        <div class="property-detail-location">
+            📍 {{ property.short_address }}, {{ property.sub_area.name }}, 
+            {{ property.sub_area.area.name }}, {{ property.sub_area.area.district.name }}
+        </div>
+        <div class="property-detail-price">৳{{ property.monthly_rent|floatformat:0 }}/month</div>
+        <span class="property-card-badge">{{ property.get_property_type_display }}</span>
+    </div>
+
+    <div class="property-detail-content">
+        <div class="property-detail-main">
+            <!-- Image Gallery -->
+            {% if images %}
+                <div class="property-gallery">
+                    {% if primary_image %}
+                        <img src="{{ primary_image.image.url }}" 
+                             alt="{{ property.title }}" 
+                             class="property-gallery-main"
+                             id="main-image">
+                    {% endif %}
+                    
+                    {% if images.count > 1 %}
+                        <div class="property-gallery-thumbnails">
+                            {% for image in images %}
+                                <img src="{{ image.image.url }}" 
+                                     alt="{{ property.title }}" 
+                                     class="gallery-thumbnail"
+                                     onclick="document.getElementById('main-image').src='{{ image.image.url }}'">
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="property-gallery">
+                    <img src="{% static 'images/placeholder.jpg' %}" 
+                         alt="{{ property.title }}" 
+                         class="property-gallery-main">
+                </div>
+            {% endif %}
+
+            <!-- Description -->
+            <div class="property-detail-section">
+                <h3>Description</h3>
+                <p style="white-space: pre-line;">{{ property.description }}</p>
+            </div>
+
+            <!-- Property Details -->
+            <div class="property-detail-section">
+                <h3>Property Details</h3>
+                <div class="property-detail-info">
+                    <div class="property-info-item">
+                        <span class="property-info-label">Bedrooms</span>
+                        <span class="property-info-value">{{ property.bedrooms }}</span>
+                    </div>
+                    <div class="property-info-item">
+                        <span class="property-info-label">Bathrooms</span>
+                        <span class="property-info-value">{{ property.bathrooms }}</span>
+                    </div>
+                    <div class="property-info-item">
+                        <span class="property-info-label">Balconies</span>
+                        <span class="property-info-value">{{ property.balconies }}</span>
+                    </div>
+                    <div class="property-info-item">
+                        <span class="property-info-label">Size</span>
+                        <span class="property-info-value">{{ property.size_sqft }} sqft</span>
+                    </div>
+                    <div class="property-info-item">
+                        <span class="property-info-label">Floor</span>
+                        <span class="property-info-value">{{ property.floor_no|default:"Not specified" }}</span>
+                    </div>
+                    <div class="property-info-item">
+                        <span class="property-info-label">Gender Preference</span>
+                        <span class="property-info-value">{{ property.get_gender_preference_display }}</span>
+                    </div>
+                    <div class="property-info-item">
+                        <span class="property-info-label">Available From</span>
+                        <span class="property-info-value">{{ property.available_from|date:"F d, Y" }}</span>
+                    </div>
+                    <div class="property-info-item">
+                        <span class="property-info-label">Property ID</span>
+                        <span class="property-info-value">{{ property.property_id }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Location Details -->
+            <div class="property-detail-section">
+                <h3>Location Details</h3>
+                <div class="property-detail-info">
+                    <div class="property-info-item">
+                        <span class="property-info-label">Division</span>
+                        <span class="property-info-value">{{ property.sub_area.area.district.division.name }}</span>
+                    </div>
+                    <div class="property-info-item">
+                        <span class="property-info-label">District</span>
+                        <span class="property-info-value">{{ property.sub_area.area.district.name }}</span>
+                    </div>
+                    <div class="property-info-item">
+                        <span class="property-info-label">Area</span>
+                        <span class="property-info-value">{{ property.sub_area.area.name }}</span>
+                    </div>
+                    <div class="property-info-item">
+                        <span class="property-info-label">Sub Area</span>
+                        <span class="property-info-value">{{ property.sub_area.name }}</span>
+                    </div>
+                    {% if property.sector_no %}
+                    <div class="property-info-item">
+                        <span class="property-info-label">Sector</span>
+                        <span class="property-info-value">{{ property.sector_no }}</span>
+                    </div>
+                    {% endif %}
+                    {% if property.road_no %}
+                    <div class="property-info-item">
+                        <span class="property-info-label">Road</span>
+                        <span class="property-info-value">{{ property.road_no }}</span>
+                    </div>
+                    {% endif %}
+                    {% if property.house_no %}
+                    <div class="property-info-item">
+                        <span class="property-info-label">House No</span>
+                        <span class="property-info-value">{{ property.house_no }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="property-detail-sidebar">
+            <div class="property-detail-section">
+                <h3>Contact Information</h3>
+                <div class="property-info-item" style="margin-bottom: 1rem;">
+                    <span class="property-info-label">Phone</span>
+                    <span class="property-info-value">{{ property.contact_phone }}</span>
+                </div>
+                {% if property.contact_email %}
+                <div class="property-info-item" style="margin-bottom: 1rem;">
+                    <span class="property-info-label">Email</span>
+                    <span class="property-info-value">{{ property.contact_email }}</span>
+                </div>
+                {% endif %}
+                
+                {% if user.is_authenticated %}
+                    {% if user != property.owner %}
+                        <form method="post" action="{% url 'listings:toggle_save' pk=property.pk %}" style="margin-top: 1rem;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn {% if is_saved %}btn-secondary{% else %}btn-outline{% endif %}" style="width: 100%; margin-bottom: 0.5rem;">
+                                {% if is_saved %}⭐ Saved{% else %}⭐ Save Property{% endif %}
+                            </button>
+                        </form>
+                        <a href="{% url 'enquiries:create_enquiry' property_id=property.pk %}" class="btn btn-primary" style="width: 100%;">
+                            Send Enquiry
+                        </a>
+                    {% else %}
+                        <a href="{% url 'listings:property_update' pk=property.pk %}" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                            Edit Property
+                        </a>
+                        <a href="{% url 'listings:property_delete' pk=property.pk %}" class="btn btn-danger" style="width: 100%; margin-top: 0.5rem;">
+                            Delete Property
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'accounts:login' %}?next={% url 'listings:property_detail' pk=property.pk %}" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                        Login to Contact
+                    </a>
+                {% endif %}
+            </div>
+
+            <div class="property-detail-section">
+                <h3>Rent Information</h3>
+                <div class="property-info-item" style="margin-bottom: 1rem;">
+                    <span class="property-info-label">Monthly Rent</span>
+                    <span class="property-info-value" style="font-size: 1.5rem; color: var(--primary-color);">৳{{ property.monthly_rent|floatformat:0 }}</span>
+                </div>
+                {% if property.advance_payment %}
+                <div class="property-info-item">
+                    <span class="property-info-label">Advance Payment</span>
+                    <span class="property-info-value">৳{{ property.advance_payment|floatformat:0 }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

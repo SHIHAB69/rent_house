@@ -1,0 +1,198 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}THE TOLET - HOUSE RENT SOLUTION{% endblock %}</title>
+    
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modal.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="{% url 'home' %}" class="brand-link">
+                    <div class="brand-main">THE TOLET</div>
+                    <div class="brand-subtitle">HOUSE RENT SOLUTION</div>
+                </a>
+            </div>
+            
+            <div class="nav-links">
+                <a href="{% url 'home' %}" class="nav-link">Home</a>
+                <div class="nav-dropdown">
+                    <a href="{% url 'listings:property_list' %}" class="nav-link dropdown-toggle">
+                        Property list <span class="dropdown-arrow">▼</span>
+                    </a>
+                    <div class="dropdown-menu">
+                        <a href="{% url 'listings:property_list' %}">All Properties</a>
+                        <a href="{% url 'listings:property_list' %}?category=family">Family</a>
+                        <a href="{% url 'listings:property_list' %}?category=bachelor">Bachelor</a>
+                        <a href="{% url 'listings:property_list' %}?category=office">Office</a>
+                        <a href="{% url 'listings:property_list' %}?category=sublet">Sublet</a>
+                        <a href="{% url 'listings:property_list' %}?category=hostel">Hostel</a>
+                        <a href="{% url 'listings:property_list' %}?category=shop">Shop</a>
+                    </div>
+                </div>
+                
+                {% if user.is_authenticated %}
+                    <a href="{% url 'accounts:profile' %}" class="nav-link">Profile</a>
+                    <a href="{% url 'accounts:saved_properties' %}" class="nav-link">Saved Property</a>
+                    <a href="{% url 'listings:property_create' %}" class="btn-primary-nav">+ Add Property</a>
+                    <button class="btn-secondary-nav" onclick="alert('Order Home feature coming soon!')">Order Home</button>
+                    <div class="nav-icons">
+                        <a href="{% url 'accounts:profile' %}" class="nav-icon" title="Settings">⚙️</a>
+                        <a href="{% url 'accounts:profile' %}" class="nav-icon user-icon" title="Profile">
+                            {% if user.profile.profile_picture %}
+                                <img src="{{ user.profile.profile_picture.url }}" alt="{{ user.username }}" class="profile-icon-img">
+                            {% else %}
+                                👤
+                            {% endif %}
+                        </a>
+                        <a href="#" class="nav-icon search-icon" title="Search" onclick="openSearchModal(); return false;">🔍</a>
+                    </div>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="nav-link">Login</a>
+                    <a href="{% url 'accounts:register' %}" class="btn-primary-nav">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Category Filter Bar -->
+    <div class="category-filter-bar">
+        <div class="container">
+            <a href="{% url 'listings:property_list' %}?category=family" class="category-btn">
+                <span class="category-icon">🏠</span>
+                <span class="category-text">Family</span>
+            </a>
+            <a href="{% url 'listings:property_list' %}?category=bachelor" class="category-btn">
+                <span class="category-icon">🏠</span>
+                <span class="category-text">Bachelor</span>
+            </a>
+            <a href="{% url 'listings:property_list' %}?category=office" class="category-btn">
+                <span class="category-icon">🏢</span>
+                <span class="category-text">Office</span>
+            </a>
+            <a href="{% url 'listings:property_list' %}?category=sublet" class="category-btn">
+                <span class="category-icon">🏠</span>
+                <span class="category-text">Sublet</span>
+            </a>
+            <a href="{% url 'listings:property_list' %}?category=hostel" class="category-btn">
+                <span class="category-icon">🛏️</span>
+                <span class="category-text">Hostel</span>
+            </a>
+            <a href="{% url 'listings:property_list' %}?category=shop" class="category-btn">
+                <span class="category-icon">🏪</span>
+                <span class="category-text">Shop</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% include 'partials/_messages.html' %}
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Property Search Modal -->
+    <div id="searchModal" class="search-modal">
+        <div class="search-modal-overlay" onclick="closeSearchModal()"></div>
+        <div class="search-modal-content">
+            <div class="search-modal-header">
+                <h2>Property search</h2>
+                <button class="search-modal-close" onclick="closeSearchModal()">&times;</button>
+            </div>
+            
+            <form method="get" action="{% url 'listings:property_list' %}" class="search-modal-form">
+                <!-- Property ID Search -->
+                <div class="search-modal-section">
+                    <div class="property-id-search">
+                        <input type="text" 
+                               name="property_id" 
+                               id="modal-property-id" 
+                               class="search-modal-input" 
+                               placeholder="Property ID..">
+                        <button type="submit" class="search-modal-search-btn">
+                            <span>🔍</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- OR Separator -->
+                <div class="search-modal-separator">
+                    <span>OR</span>
+                </div>
+
+                <!-- Category Filter -->
+                <div class="search-modal-section">
+                    <label class="search-modal-label">Category</label>
+                    <div class="category-filter-buttons">
+                        <button type="button" class="category-filter-btn" data-category="family">Family</button>
+                        <button type="button" class="category-filter-btn" data-category="bachelor">Bachelor</button>
+                        <button type="button" class="category-filter-btn" data-category="office">Office</button>
+                        <button type="button" class="category-filter-btn" data-category="sublet">Sublet</button>
+                        <button type="button" class="category-filter-btn" data-category="hostel">Hostel</button>
+                        <button type="button" class="category-filter-btn" data-category="shop">Shop</button>
+                    </div>
+                    <input type="hidden" name="category" id="selected-category" value="">
+                </div>
+
+                <!-- Location Filters -->
+                <div class="search-modal-section">
+                    <div class="location-filters">
+                        <div class="location-filter-group">
+                            <label for="modal-division" class="search-modal-label">Division</label>
+                            <select name="division" id="modal-division" class="search-modal-select" onchange="loadDistricts(this.value)">
+                                <option value="">Select division</option>
+                            </select>
+                        </div>
+
+                        <div class="location-filter-group">
+                            <label for="modal-district" class="search-modal-label">District</label>
+                            <select name="district" id="modal-district" class="search-modal-select" onchange="loadAreas(this.value)" disabled>
+                                <option value="">Select division first</option>
+                            </select>
+                        </div>
+
+                        <div class="location-filter-group">
+                            <label for="modal-area" class="search-modal-label">Area / Thana :</label>
+                            <select name="area" id="modal-area" class="search-modal-select" disabled>
+                                <option value="">Select division first</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Footer Buttons -->
+                <div class="search-modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeSearchModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <span>🔍</span> Search
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 THE TOLET - HOUSE RENT SOLUTION. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
