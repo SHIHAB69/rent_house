@@ -45,9 +45,9 @@ class SubAreaListAPIView(generics.ListAPIView):
     serializer_class = SubAreaSerializer
     
     def get_queryset(self):
-        queryset = SubArea.objects.all()
+        queryset = SubArea.objects.all().order_by('name')
         area_id = self.request.query_params.get('area', None)
         if area_id is not None:
-            queryset = queryset.filter(area_id=area_id)
+            queryset = queryset.filter(area_id=area_id).order_by('name')
         return queryset
 

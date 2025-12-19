@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Q
+from django.db import transaction
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from accounts.models import UserProfile
@@ -122,13 +123,87 @@ def property_detail_view(request, pk):
 @login_required
 def property_create_view(request):
     """Create new property"""
+    from locations.models import Area, SubArea
+    
     if request.method == 'POST':
-        form = PropertyCreateForm(request.POST)
+        # Handle location fields before creating form
+        area_id = request.POST.get('area')
+        sub_area_id = request.POST.get('sub_area')
+        
+        # Create mutable copy of POST data
+        post_data = request.POST.copy()
+        
+        # If area is selected but no sub_area, get first sub_area from that area
+        if area_id and not sub_area_id:
+            try:
+                area = Area.objects.get(pk=area_id)
+                first_sub_area = area.sub_areas.first()
+                if first_sub_area:
+                    post_data['sub_area'] = str(first_sub_area.id)
+                else:
+                    # If no sub_area exists, create a default one
+                    default_sub_area = SubArea.objects.create(
+                        name=area.name,
+                        area=area
+                    )
+                    post_data['sub_area'] = str(default_sub_area.id)
+            except Area.DoesNotExist:
+                messages.error(request, f'Invalid area selected: {area_id}')
+            except Exception as e:
+                messages.error(request, f'Error processing location: {str(e)}')
+        
+        # Create form with modified POST data
+        form = PropertyCreateForm(post_data)
         image_formset = PropertyImageFormSet(request.POST, request.FILES)
         
-        if form.is_valid() and image_formset.is_valid():
+        # Check if any images were uploaded
+        has_images = False
+        if request.FILES:
+            # Check if any file fields have data
+            for key in request.FILES:
+                if 'image' in key:
+                    has_images = True
+                    break
+        
+        # Images are optional - only validate formset if images were provided
+        images_valid = True
+        if has_images:
+            images_valid = image_formset.is_valid()
+        # If no images, skip formset validation (images are optional)
+        
+        if form.is_valid() and images_valid:
             property_obj = form.save(commit=False)
             property_obj.owner = request.user
+            
+            # Double-check sub_area is set
+            if not property_obj.sub_area_id and area_id:
+                try:
+                    area = Area.objects.get(pk=area_id)
+                    first_sub_area = area.sub_areas.first()
+                    if first_sub_area:
+                        property_obj.sub_area = first_sub_area
+                    else:
+                        default_sub_area = SubArea.objects.create(
+                            name=area.name,
+                            area=area
+                        )
+                        property_obj.sub_area = default_sub_area
+                except Exception as e:
+                    messages.error(request, f'Error setting location: {str(e)}')
+                    context = {
+                        'form': form,
+                        'image_formset': image_formset,
+                    }
+                    return render(request, 'listings/property_create.html', context)
+            
+            # Validate that sub_area is set
+            if not property_obj.sub_area_id:
+                messages.error(request, 'Please select a valid location (Division, District, and Area are required).')
+                context = {
+                    'form': form,
+                    'image_formset': image_formset,
+                }
+                return render(request, 'listings/property_create.html', context)
             
             # Set contact info from profile if not provided
             if not property_obj.contact_phone:
@@ -140,14 +215,45 @@ def property_create_view(request):
             if not property_obj.contact_email:
                 property_obj.contact_email = request.user.email
             
-            property_obj.save()
-            
-            # Save images
-            image_formset.instance = property_obj
-            image_formset.save()
-            
-            messages.success(request, 'Property listed successfully!')
-            return redirect('listings:property_detail', pk=property_obj.pk)
+            # Save property
+            try:
+                with transaction.atomic():
+                    # Ensure status is set (default to AVAILABLE if not provided)
+                    if not property_obj.status:
+                        property_obj.status = 'AVAILABLE'
+                    property_obj.save()
+                    
+                    # Save images only if images were provided and formset is valid
+                    if has_images and images_valid:
+                        image_formset.instance = property_obj
+                        # Set order for each image before saving
+                        for idx, form in enumerate(image_formset):
+                            if form.cleaned_data and not form.cleaned_data.get('DELETE', False):
+                                if 'order' not in form.cleaned_data or not form.cleaned_data['order']:
+                                    form.cleaned_data['order'] = idx
+                        image_formset.save()
+                
+                messages.success(request, 'Property listed successfully!')
+                return redirect('listings:property_detail', pk=property_obj.pk)
+            except Exception as e:
+                messages.error(request, f'Error saving property: {str(e)}')
+                context = {
+                    'form': form,
+                    'image_formset': image_formset,
+                }
+                return render(request, 'listings/property_create.html', context)
+        else:
+            # Display form errors
+            if not form.is_valid():
+                for field, errors in form.errors.items():
+                    for error in errors:
+                        messages.error(request, f'{field}: {error}')
+            if not images_valid:
+                for form_item in image_formset:
+                    if form_item.errors:
+                        for field, errors in form_item.errors.items():
+                            for error in errors:
+                                messages.error(request, f'Image {field}: {error}')
     else:
         form = PropertyCreateForm()
         image_formset = PropertyImageFormSet()
