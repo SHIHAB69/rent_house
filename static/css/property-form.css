@@ -1,3 +1,65 @@
+/* Property Type Buttons */
+.property-type-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
+    margin-top: 0.5rem;
+}
+
+.property-type-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-radius: 12px;
+    border: 2px solid var(--border-color);
+    background: rgba(19, 47, 76, 0.5);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 0.875rem;
+    font-weight: 500;
+    backdrop-filter: blur(10px);
+    min-height: 100px;
+    width: 100%;
+}
+
+.property-type-btn:hover:not(:disabled) {
+    border-color: var(--primary-color);
+    background: rgba(0, 188, 212, 0.1);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 188, 212, 0.2);
+}
+
+.property-type-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.property-type-btn.active {
+    border-color: var(--primary-color);
+    background: linear-gradient(135deg, rgba(0, 188, 212, 0.3) 0%, rgba(0, 188, 212, 0.2) 100%);
+    box-shadow: 0 0 20px rgba(0, 188, 212, 0.4);
+    transform: translateY(-2px);
+}
+
+.property-type-icon {
+    font-size: 1.5rem;
+    filter: drop-shadow(0 0 5px rgba(0, 188, 212, 0.5));
+    transition: all 0.3s;
+}
+
+.property-type-btn.active .property-type-icon {
+    filter: drop-shadow(0 0 10px rgba(0, 188, 212, 0.8));
+    transform: scale(1.1);
+}
+
+.property-type-text {
+    font-size: 0.875rem;
+}
+
 /* Modern Property Form Styles - Unique Design */
 
 .modern-form-wrapper {

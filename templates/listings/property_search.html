@@ -70,32 +70,39 @@
             {% for property in page_obj %}
                 <a href="{% url 'listings:property_detail' pk=property.pk %}" class="property-card">
                     <div class="property-card-image-container">
-                        <img src="{% if property.images.first %}{{ property.images.first.image.url }}{% else %}{% static 'images/placeholder.jpg' %}{% endif %}" 
-                             alt="{{ property.title }}" 
-                             class="property-card-image"
-                             onerror="this.src='{% static 'images/placeholder.jpg' %}'">
+                        {% if property.images.first %}
+                            <img src="{{ property.images.first.image.url }}" 
+                                 alt="{{ property.title }}" 
+                                 class="property-card-image"
+                                 loading="lazy">
+                        {% else %}
+                            <div class="property-card-image-placeholder">
+                                <i class="fas fa-home" style="font-size: 3rem; margin-bottom: 0.5rem; color: var(--primary-color);"></i>
+                                <span>No Image Available</span>
+                            </div>
+                        {% endif %}
                         {% if property.is_featured %}
-                            <div class="featured-badge">⚡</div>
+                            <div class="featured-badge"><i class="fas fa-bolt"></i></div>
                         {% endif %}
                     </div>
                     <div class="property-card-body">
                         <h3 class="property-card-title">{{ property.title }}</h3>
                         <div class="property-card-location">
-                            📍 {{ property.sub_area.area.name }}, {{ property.sub_area.area.district.name }}
+                            <i class="fas fa-map-marker-alt"></i> {{ property.sub_area.area.name }}, {{ property.sub_area.area.district.name }}
                         </div>
                         <div class="property-card-price">৳{{ property.monthly_rent|floatformat:0 }}/month</div>
                         <span class="property-card-badge">{{ property.get_property_type_display }}</span>
                         <div class="property-card-details">
                             <div class="property-card-detail">
-                                <span>🛏️</span>
+                                <i class="fas fa-bed"></i>
                                 <span>{{ property.bedrooms }} Bed</span>
                             </div>
                             <div class="property-card-detail">
-                                <span>🚿</span>
+                                <i class="fas fa-bath"></i>
                                 <span>{{ property.bathrooms }} Bath</span>
                             </div>
                             <div class="property-card-detail">
-                                <span>📐</span>
+                                <i class="fas fa-ruler-combined"></i>
                                 <span>{{ property.size_sqft }} sqft</span>
                             </div>
                         </div>

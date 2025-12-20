@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Saved Properties - THE TOLET{% endblock %}
+{% block title %}Saved Properties - Find My Home{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/listings.css' %}">
@@ -28,7 +28,7 @@
                                      class="property-card-image">
                             {% endif %}
                             {% if property.is_featured %}
-                                <div class="featured-badge">⚡</div>
+                                <div class="featured-badge"><i class="fas fa-bolt"></i></div>
                             {% endif %}
                         </div>
                         <div class="property-card-body">

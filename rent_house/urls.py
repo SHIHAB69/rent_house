@@ -24,8 +24,9 @@ from django.views.generic import TemplateView
 def home_view(request):
     from listings.models import Property
     from django.shortcuts import render
-    featured_properties = Property.objects.filter(status='AVAILABLE', is_featured=True).order_by('-created_at')[:6]
-    return render(request, 'home/index.html', {'featured_properties': featured_properties})
+    # Show latest added properties automatically (all available properties, ordered by most recent)
+    latest_properties = Property.objects.filter(status='AVAILABLE').order_by('-created_at')[:6]
+    return render(request, 'home/index.html', {'featured_properties': latest_properties})
 
 urlpatterns = [
     path("", home_view, name="home"),

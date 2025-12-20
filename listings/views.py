@@ -39,12 +39,15 @@ def property_list_view(request):
     if category:
         # Map category names to property types
         category_map = {
-            'family': 'FAMILY',
-            'bachelor': 'BACHELOR',
-            'office': 'OFFICE',
+            'full_flat': 'FULL_FLAT',
+            'single_room': 'SINGLE_ROOM',
+            'single_seat': 'SINGLE_SEAT',
             'sublet': 'SUBLET',
+            'office': 'OFFICE',
             'hostel': 'HOSTEL',
             'shop': 'SHOP',
+            'bachelor': 'BACHELOR',
+            'family': 'FAMILY',
         }
         if category in category_map:
             properties = properties.filter(property_type=category_map[category])
@@ -62,12 +65,30 @@ def property_list_view(request):
         properties = properties.filter(sub_area__area__district__division_id=division_id)
     
     # Filter by max rent
-    max_rent = request.GET.get('max_rent', '')
+    max_rent = request.GET.get('max_rent', '') or request.GET.get('max_price', '')
     if max_rent:
         try:
             properties = properties.filter(monthly_rent__lte=float(max_rent))
         except ValueError:
             pass
+    
+    # Filter by min rent
+    min_rent = request.GET.get('min_price', '')
+    if min_rent:
+        try:
+            properties = properties.filter(monthly_rent__gte=float(min_rent))
+        except ValueError:
+            pass
+    
+    # Price sorting
+    price_sort = request.GET.get('price_sort', '')
+    if price_sort == 'low_high':
+        properties = properties.order_by('monthly_rent')
+    elif price_sort == 'high_low':
+        properties = properties.order_by('-monthly_rent')
+    else:
+        # Default ordering (featured first, then by date)
+        properties = properties.order_by('-is_featured', '-created_at')
     
     # Pagination
     paginator = Paginator(properties, 12)  # Show 12 properties per page

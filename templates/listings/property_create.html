@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Post Property - THE TOLET{% endblock %}
+{% block title %}Post Property - Find My Home{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/listings.css' %}">
@@ -92,20 +92,6 @@
                 </div>
 
                 <div class="form-field-wrapper">
-                    <label for="{{ form.property_type.id_for_label }}" class="modern-label">
-                        <span class="label-icon">🏘️</span>
-                        Property Type <span class="required-star">*</span>
-                    </label>
-                    <div class="select-wrapper">
-                        {{ form.property_type }}
-                        <span class="select-arrow">▼</span>
-                    </div>
-                    {% if form.property_type.errors %}
-                        <div class="field-error">{{ form.property_type.errors.0 }}</div>
-                    {% endif %}
-                </div>
-
-                <div class="form-field-wrapper">
                     <label for="{{ form.category.id_for_label }}" class="modern-label">
                         <span class="label-icon">📂</span>
                         Category <span class="required-star">*</span>
@@ -116,6 +102,58 @@
                     </div>
                     {% if form.category.errors %}
                         <div class="field-error">{{ form.category.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field-wrapper full-width" id="property-type-wrapper" style="display: none;">
+                    <label class="modern-label">
+                        <span class="label-icon">🏘️</span>
+                        Property Type <span class="required-star">*</span>
+                    </label>
+                    <div class="property-type-buttons" id="property-type-buttons">
+                        <!-- Residential Property Types -->
+                        <button type="button" class="property-type-btn" data-category="RESIDENTIAL" data-value="FULL_FLAT" onclick="selectPropertyType(this, 'FULL_FLAT')">
+                            <span class="property-type-icon">🏢</span>
+                            <span class="property-type-text">Full Flat</span>
+                        </button>
+                        <button type="button" class="property-type-btn" data-category="RESIDENTIAL" data-value="SINGLE_ROOM" onclick="selectPropertyType(this, 'SINGLE_ROOM')">
+                            <span class="property-type-icon">🚪</span>
+                            <span class="property-type-text">Single Room</span>
+                        </button>
+                        <button type="button" class="property-type-btn" data-category="RESIDENTIAL" data-value="SINGLE_SEAT" onclick="selectPropertyType(this, 'SINGLE_SEAT')">
+                            <span class="property-type-icon">🪑</span>
+                            <span class="property-type-text">Single Seat</span>
+                        </button>
+                        <button type="button" class="property-type-btn" data-category="RESIDENTIAL" data-value="SUBLET" onclick="selectPropertyType(this, 'SUBLET')">
+                            <span class="property-type-icon">🏠</span>
+                            <span class="property-type-text">Sublet</span>
+                        </button>
+                        <button type="button" class="property-type-btn" data-category="RESIDENTIAL" data-value="BACHELOR" onclick="selectPropertyType(this, 'BACHELOR')">
+                            <span class="property-type-icon">👔</span>
+                            <span class="property-type-text">Bachelor</span>
+                        </button>
+                        <button type="button" class="property-type-btn" data-category="RESIDENTIAL" data-value="FAMILY" onclick="selectPropertyType(this, 'FAMILY')">
+                            <span class="property-type-icon">👨‍👩‍👧‍👦</span>
+                            <span class="property-type-text">Family</span>
+                        </button>
+                        <button type="button" class="property-type-btn" data-category="RESIDENTIAL" data-value="HOSTEL" onclick="selectPropertyType(this, 'HOSTEL')">
+                            <span class="property-type-icon">🛏️</span>
+                            <span class="property-type-text">Hostel</span>
+                        </button>
+                        <!-- Commercial Property Types -->
+                        <button type="button" class="property-type-btn" data-category="COMMERCIAL" data-value="OFFICE" onclick="selectPropertyType(this, 'OFFICE')">
+                            <span class="property-type-icon">🏢</span>
+                            <span class="property-type-text">Office</span>
+                        </button>
+                        <button type="button" class="property-type-btn" data-category="COMMERCIAL" data-value="SHOP" onclick="selectPropertyType(this, 'SHOP')">
+                            <span class="property-type-icon">🏪</span>
+                            <span class="property-type-text">Shop</span>
+                        </button>
+                    </div>
+                    <!-- Hidden input to store the selected value -->
+                    <input type="hidden" name="property_type" id="id_property_type" required>
+                    {% if form.property_type.errors %}
+                        <div class="field-error">{{ form.property_type.errors.0 }}</div>
                     {% endif %}
                 </div>
 
@@ -786,9 +824,27 @@ function validateStep(stepIndex) {
         
         if (!propertyType || !propertyType.value) {
             isValid = false;
-            showFieldError(propertyType, 'Property type is required.');
+            // Show error near the property type buttons
+            const propertyTypeWrapper = document.querySelector('.property-type-buttons');
+            if (propertyTypeWrapper) {
+                let errorDiv = propertyTypeWrapper.parentElement.querySelector('.field-error');
+                if (!errorDiv) {
+                    errorDiv = document.createElement('div');
+                    errorDiv.className = 'field-error';
+                    propertyTypeWrapper.parentElement.appendChild(errorDiv);
+                }
+                errorDiv.textContent = 'Property type is required.';
+                propertyTypeWrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
         } else {
-            clearFieldError(propertyType);
+            // Clear error
+            const propertyTypeWrapper = document.querySelector('.property-type-buttons');
+            if (propertyTypeWrapper) {
+                const errorDiv = propertyTypeWrapper.parentElement.querySelector('.field-error');
+                if (errorDiv && errorDiv.textContent === 'Property type is required.') {
+                    errorDiv.remove();
+                }
+            }
         }
         
         if (!category || !category.value) {
@@ -1022,9 +1078,101 @@ function previewImage(input, previewId) {
     }
 }
 
+// Category change handler - filters property types
+function handleCategoryChange() {
+    const categorySelect = document.getElementById('id_category');
+    const propertyTypeWrapper = document.getElementById('property-type-wrapper');
+    const propertyTypeButtons = document.querySelectorAll('.property-type-btn');
+    const propertyTypeInput = document.getElementById('id_property_type');
+    
+    if (!categorySelect || !propertyTypeWrapper) return;
+    
+    const selectedCategory = categorySelect.value;
+    
+    if (selectedCategory) {
+        // Show property type section
+        propertyTypeWrapper.style.display = 'block';
+        
+        // Filter property types based on category
+        propertyTypeButtons.forEach(btn => {
+            const btnCategory = btn.getAttribute('data-category');
+            if (selectedCategory === 'MIXED' || btnCategory === selectedCategory) {
+                btn.style.display = 'flex';
+            } else {
+                btn.style.display = 'none';
+                // Remove active state if hidden
+                btn.classList.remove('active');
+            }
+        });
+        
+        // Clear property type selection when category changes
+        if (propertyTypeInput) {
+            propertyTypeInput.value = '';
+        }
+        
+        // Clear any validation errors
+        const errorDiv = propertyTypeWrapper.querySelector('.field-error');
+        if (errorDiv) {
+            errorDiv.remove();
+        }
+    } else {
+        // Hide property type section if no category selected
+        propertyTypeWrapper.style.display = 'none';
+        if (propertyTypeInput) {
+            propertyTypeInput.value = '';
+        }
+    }
+}
+
+// Property Type Selection
+function selectPropertyType(button, value) {
+    // Remove active class from all buttons (including hidden ones)
+    document.querySelectorAll('.property-type-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // Add active class to clicked button
+    button.classList.add('active');
+    
+    // Set the hidden input value
+    const propertyTypeInput = document.getElementById('id_property_type');
+    if (propertyTypeInput) {
+        propertyTypeInput.value = value;
+    }
+    
+    // Clear any validation errors
+    const wrapper = button.closest('.form-field-wrapper');
+    if (wrapper) {
+        const errorDiv = wrapper.querySelector('.field-error');
+        if (errorDiv) {
+            errorDiv.remove();
+        }
+    }
+}
+
 // Load divisions for form on page load
 document.addEventListener('DOMContentLoaded', function() {
     loadDivisionsForForm();
+    
+    // Add category change listener
+    const categorySelect = document.getElementById('id_category');
+    if (categorySelect) {
+        categorySelect.addEventListener('change', handleCategoryChange);
+        
+        // Trigger initial filter if category is already selected (for edit mode)
+        if (categorySelect.value) {
+            handleCategoryChange();
+        }
+    }
+    
+    // Set initial property type if already selected (for edit mode)
+    const hiddenInput = document.getElementById('id_property_type');
+    if (hiddenInput && hiddenInput.value) {
+        const activeBtn = document.querySelector(`.property-type-btn[data-value="${hiddenInput.value}"]`);
+        if (activeBtn) {
+            activeBtn.classList.add('active');
+        }
+    }
 });
 
 // Load Divisions for Form

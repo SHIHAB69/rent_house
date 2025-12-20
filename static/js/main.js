@@ -51,6 +51,20 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('selected-category').value = this.dataset.category;
         });
     });
+    
+    // Highlight active category in the category filter bar based on URL
+    const categoryLinks = document.querySelectorAll('.category-filter-bar .category-btn');
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentCategory = urlParams.get('category');
+    
+    if (currentCategory) {
+        categoryLinks.forEach(link => {
+            const href = link.getAttribute('href');
+            if (href && href.includes(`category=${currentCategory}`)) {
+                link.classList.add('active');
+            }
+        });
+    }
 });
 
 // Load Divisions
