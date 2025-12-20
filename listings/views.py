@@ -104,6 +104,8 @@ def property_list_view(request):
         'property_type': property_type,
         'category': category,
         'max_rent': max_rent,
+        'min_price': min_rent,
+        'price_sort': price_sort,
         'property_id': property_id,
         'property_types': Property.PROPERTY_TYPE_CHOICES,
         'featured_properties': featured_properties,

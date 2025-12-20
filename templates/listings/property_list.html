@@ -9,6 +9,76 @@
 
 {% block content %}
 <div class="container">
+    <!-- Advanced Filter Section -->
+    <div class="filter-section-header" style="margin-bottom: 2rem;">
+        <div class="filter-header-content">
+            <h2 style="color: var(--text-primary); margin-bottom: 0;">Browse Properties</h2>
+            <div class="filter-toggle-wrapper">
+                <button type="button" class="filter-toggle-btn" onclick="toggleFilterSection()">
+                    <i class="fas fa-filter"></i>
+                    <span>Filters</span>
+                </button>
+            </div>
+        </div>
+        
+        <div class="advanced-filter-section" id="filterSection" style="{% if category or price_sort or request.GET.max_price or request.GET.min_price or max_rent %}display: block;{% else %}display: none;{% endif %}">
+            <form method="get" action="{% url 'listings:property_list' %}" class="filter-form">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label for="filter_category" class="filter-label">
+                            <i class="fas fa-tags"></i> Category
+                        </label>
+                        <select name="category" id="filter_category" class="filter-select">
+                            <option value="">All Categories</option>
+                            <option value="full_flat" {% if category == 'full_flat' %}selected{% endif %}>Full Flat</option>
+                            <option value="single_room" {% if category == 'single_room' %}selected{% endif %}>Single Room</option>
+                            <option value="single_seat" {% if category == 'single_seat' %}selected{% endif %}>Single Seat</option>
+                            <option value="sublet" {% if category == 'sublet' %}selected{% endif %}>Sublet</option>
+                            <option value="office" {% if category == 'office' %}selected{% endif %}>Office</option>
+                            <option value="hostel" {% if category == 'hostel' %}selected{% endif %}>Hostel</option>
+                            <option value="shop" {% if category == 'shop' %}selected{% endif %}>Shop</option>
+                            <option value="bachelor" {% if category == 'bachelor' %}selected{% endif %}>Bachelor</option>
+                            <option value="family" {% if category == 'family' %}selected{% endif %}>Family</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="filter_price_sort" class="filter-label">
+                            <i class="fas fa-sort-amount-down"></i> Price Sort
+                        </label>
+                        <select name="price_sort" id="filter_price_sort" class="filter-select">
+                            <option value="">Default</option>
+                            <option value="low_high" {% if price_sort == 'low_high' or request.GET.price_sort == 'low_high' %}selected{% endif %}>Low to High</option>
+                            <option value="high_low" {% if price_sort == 'high_low' or request.GET.price_sort == 'high_low' %}selected{% endif %}>High to Low</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="filter_max_price" class="filter-label">
+                            <i class="fas fa-dollar-sign"></i> Max Price
+                        </label>
+                        <input type="number" name="max_price" id="filter_max_price" class="filter-input" placeholder="Max rent" min="0" step="100" value="{% if request.GET.max_price %}{{ request.GET.max_price }}{% elif max_rent %}{{ max_rent }}{% endif %}">
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="filter_min_price" class="filter-label">
+                            <i class="fas fa-dollar-sign"></i> Min Price
+                        </label>
+                        <input type="number" name="min_price" id="filter_min_price" class="filter-input" placeholder="Min rent" min="0" step="100" value="{% if request.GET.min_price %}{{ request.GET.min_price }}{% elif min_price %}{{ min_price }}{% endif %}">
+                    </div>
+                </div>
+                
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Apply Filters
+                    </button>
+                    <a href="{% url 'listings:property_list' %}" class="btn btn-outline">
+                        <i class="fas fa-redo"></i> Clear Filters
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
     <!-- Featured Properties Section (if on homepage context) -->
     {% if featured_properties %}
         <div class="featured-section">

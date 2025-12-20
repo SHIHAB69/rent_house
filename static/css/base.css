@@ -544,14 +544,30 @@ body::before {
     transform: translateY(-2px);
 }
 
-.advanced-filter-section {
+.filter-section-header {
     background: linear-gradient(135deg, rgba(19, 47, 76, 0.8) 0%, rgba(10, 25, 41, 0.8) 100%);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 2rem;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-md);
+}
+
+.filter-header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    gap: 2rem;
+}
+
+.advanced-filter-section {
+    background: rgba(19, 47, 76, 0.4);
     backdrop-filter: blur(10px);
     border-radius: 12px;
     padding: 2rem;
     margin-top: 1.5rem;
     border: 1px solid var(--border-color);
-    box-shadow: var(--shadow-md);
 }
 
 .filter-form {
