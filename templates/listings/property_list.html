@@ -21,7 +21,7 @@
             </div>
         </div>
         
-        <div class="advanced-filter-section" id="filterSection" style="{% if category or price_sort or request.GET.max_price or request.GET.min_price or max_rent %}display: block;{% else %}display: none;{% endif %}">
+        <div class="advanced-filter-section" id="filterSection" style="{% if category or price_sort or request.GET.max_price or request.GET.min_price or max_rent or request.GET.division or request.GET.district or request.GET.area or request.GET.sub_area %}display: block;{% else %}display: none;{% endif %}">
             <form method="get" action="{% url 'listings:property_list' %}" class="filter-form">
                 <div class="filter-row">
                     <div class="filter-group">
@@ -30,6 +30,7 @@
                         </label>
                         <select name="category" id="filter_category" class="filter-select">
                             <option value="">All Categories</option>
+                            <option value="family" {% if category == 'family' %}selected{% endif %}>Family</option>
                             <option value="full_flat" {% if category == 'full_flat' %}selected{% endif %}>Full Flat</option>
                             <option value="single_room" {% if category == 'single_room' %}selected{% endif %}>Single Room</option>
                             <option value="single_seat" {% if category == 'single_seat' %}selected{% endif %}>Single Seat</option>
@@ -38,7 +39,6 @@
                             <option value="hostel" {% if category == 'hostel' %}selected{% endif %}>Hostel</option>
                             <option value="shop" {% if category == 'shop' %}selected{% endif %}>Shop</option>
                             <option value="bachelor" {% if category == 'bachelor' %}selected{% endif %}>Bachelor</option>
-                            <option value="family" {% if category == 'family' %}selected{% endif %}>Family</option>
                         </select>
                     </div>
                     
@@ -65,6 +65,44 @@
                             <i class="fas fa-dollar-sign"></i> Min Price
                         </label>
                         <input type="number" name="min_price" id="filter_min_price" class="filter-input" placeholder="Min rent" min="0" step="100" value="{% if request.GET.min_price %}{{ request.GET.min_price }}{% elif min_price %}{{ min_price }}{% endif %}">
+                    </div>
+                </div>
+                
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label for="filter_division" class="filter-label">
+                            <i class="fas fa-map-marked-alt"></i> Division
+                        </label>
+                        <select name="division" id="filter_division" class="filter-select" onchange="loadFilterDistricts(this.value)">
+                            <option value="">All Divisions</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="filter_district" class="filter-label">
+                            <i class="fas fa-city"></i> District
+                        </label>
+                        <select name="district" id="filter_district" class="filter-select" onchange="loadFilterAreas(this.value)" disabled>
+                            <option value="">Select division first</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="filter_area" class="filter-label">
+                            <i class="fas fa-map-marker-alt"></i> Area / Thana
+                        </label>
+                        <select name="area" id="filter_area" class="filter-select" onchange="loadFilterSubAreas(this.value)" disabled>
+                            <option value="">Select district first</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="filter_sub_area" class="filter-label">
+                            <i class="fas fa-location-dot"></i> Sub Area
+                        </label>
+                        <select name="sub_area" id="filter_sub_area" class="filter-select" disabled>
+                            <option value="">Select area first (Optional)</option>
+                        </select>
                     </div>
                 </div>
                 
@@ -195,3 +233,171 @@
 </div>
 {% endblock %}
 
+{% block extra_js %}
+<script>
+function toggleFilterSection() {
+    const filterSection = document.getElementById('filterSection');
+    if (filterSection) {
+        if (filterSection.style.display === 'none' || filterSection.style.display === '') {
+            filterSection.style.display = 'block';
+        } else {
+            filterSection.style.display = 'none';
+        }
+    }
+}
+
+// Load Divisions for Filter
+function loadFilterDivisions() {
+    fetch('/api/locations/divisions/')
+        .then(response => response.json())
+        .then(data => {
+            const divisionSelect = document.getElementById('filter_division');
+            if (divisionSelect) {
+                const divisions = data.results || data;
+                const selectedDivisionId = '{{ division_id }}' || '';
+                divisions.forEach(division => {
+                    const option = document.createElement('option');
+                    option.value = division.id;
+                    option.textContent = division.name;
+                    if (selectedDivisionId && division.id == selectedDivisionId) {
+                        option.selected = true;
+                    }
+                    divisionSelect.appendChild(option);
+                });
+                if (selectedDivisionId) {
+                    loadFilterDistricts(selectedDivisionId);
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error loading divisions:', error);
+        });
+}
+
+// Load Districts based on Division for Filter
+function loadFilterDistricts(divisionId) {
+    const districtSelect = document.getElementById('filter_district');
+    const areaSelect = document.getElementById('filter_area');
+    const subAreaSelect = document.getElementById('filter_sub_area');
+    
+    if (!divisionId) {
+        districtSelect.disabled = true;
+        districtSelect.innerHTML = '<option value="">Select division first</option>';
+        areaSelect.disabled = true;
+        areaSelect.innerHTML = '<option value="">Select district first</option>';
+        subAreaSelect.disabled = true;
+        subAreaSelect.innerHTML = '<option value="">Select area first (Optional)</option>';
+        return;
+    }
+    
+    fetch(`/api/locations/districts/?division=${divisionId}`)
+        .then(response => response.json())
+        .then(data => {
+            districtSelect.disabled = false;
+            districtSelect.innerHTML = '<option value="">All Districts</option>';
+            const districts = data.results || data;
+            const selectedDistrictId = '{{ district_id }}' || '';
+            districts.forEach(district => {
+                const option = document.createElement('option');
+                option.value = district.id;
+                option.textContent = district.name;
+                if (selectedDistrictId && district.id == selectedDistrictId) {
+                    option.selected = true;
+                }
+                districtSelect.appendChild(option);
+            });
+            if (selectedDistrictId) {
+                loadFilterAreas(selectedDistrictId);
+            }
+            
+            // Reset area and subarea selects
+            areaSelect.disabled = true;
+            areaSelect.innerHTML = '<option value="">Select district first</option>';
+            subAreaSelect.disabled = true;
+            subAreaSelect.innerHTML = '<option value="">Select area first (Optional)</option>';
+        })
+        .catch(error => {
+            console.error('Error loading districts:', error);
+        });
+}
+
+// Load Areas based on District for Filter
+function loadFilterAreas(districtId) {
+    const areaSelect = document.getElementById('filter_area');
+    const subAreaSelect = document.getElementById('filter_sub_area');
+    
+    if (!districtId) {
+        areaSelect.disabled = true;
+        areaSelect.innerHTML = '<option value="">Select district first</option>';
+        subAreaSelect.disabled = true;
+        subAreaSelect.innerHTML = '<option value="">Select area first (Optional)</option>';
+        return;
+    }
+    
+    fetch(`/api/locations/areas/?district=${districtId}`)
+        .then(response => response.json())
+        .then(data => {
+            areaSelect.disabled = false;
+            areaSelect.innerHTML = '<option value="">All Areas</option>';
+            const areas = data.results || data;
+            const selectedAreaId = '{{ area_id }}' || '';
+            areas.forEach(area => {
+                const option = document.createElement('option');
+                option.value = area.id;
+                option.textContent = area.name;
+                if (selectedAreaId && area.id == selectedAreaId) {
+                    option.selected = true;
+                }
+                areaSelect.appendChild(option);
+            });
+            if (selectedAreaId) {
+                loadFilterSubAreas(selectedAreaId);
+            }
+            
+            // Reset subarea select
+            subAreaSelect.disabled = true;
+            subAreaSelect.innerHTML = '<option value="">Select area first (Optional)</option>';
+        })
+        .catch(error => {
+            console.error('Error loading areas:', error);
+        });
+}
+
+// Load Sub Areas based on Area for Filter
+function loadFilterSubAreas(areaId) {
+    const subAreaSelect = document.getElementById('filter_sub_area');
+    
+    if (!areaId) {
+        subAreaSelect.disabled = true;
+        subAreaSelect.innerHTML = '<option value="">Select area first (Optional)</option>';
+        return;
+    }
+    
+    fetch(`/api/locations/sub-areas/?area=${areaId}`)
+        .then(response => response.json())
+        .then(data => {
+            subAreaSelect.disabled = false;
+            subAreaSelect.innerHTML = '<option value="">All Sub Areas</option>';
+            const subAreas = data.results || data;
+            const selectedSubAreaId = '{{ sub_area_id }}' || '';
+            subAreas.forEach(subArea => {
+                const option = document.createElement('option');
+                option.value = subArea.id;
+                option.textContent = subArea.name;
+                if (selectedSubAreaId && subArea.id == selectedSubAreaId) {
+                    option.selected = true;
+                }
+                subAreaSelect.appendChild(option);
+            });
+        })
+        .catch(error => {
+            console.error('Error loading sub areas:', error);
+        });
+}
+
+// Load divisions when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    loadFilterDivisions();
+});
+</script>
+{% endblock %}

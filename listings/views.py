@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Q, Max
 from django.db import transaction
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
@@ -56,8 +56,11 @@ def property_list_view(request):
     division_id = request.GET.get('division', '')
     district_id = request.GET.get('district', '')
     area_id = request.GET.get('area', '')
+    sub_area_id = request.GET.get('sub_area', '')
     
-    if area_id:
+    if sub_area_id:
+        properties = properties.filter(sub_area_id=sub_area_id)
+    elif area_id:
         properties = properties.filter(sub_area__area_id=area_id)
     elif district_id:
         properties = properties.filter(sub_area__area__district_id=district_id)
@@ -109,6 +112,10 @@ def property_list_view(request):
         'property_id': property_id,
         'property_types': Property.PROPERTY_TYPE_CHOICES,
         'featured_properties': featured_properties,
+        'division_id': division_id,
+        'district_id': district_id,
+        'area_id': area_id,
+        'sub_area_id': request.GET.get('sub_area', ''),
     }
     return render(request, 'listings/property_list.html', context)
 
@@ -291,6 +298,8 @@ def property_create_view(request):
 @login_required
 def property_update_view(request, pk):
     """Update existing property (owner only)"""
+    from locations.models import Area, SubArea
+    
     property_obj = get_object_or_404(Property, pk=pk)
     
     # Check if user is the owner
@@ -299,17 +308,255 @@ def property_update_view(request, pk):
         return redirect('listings:property_detail', pk=pk)
     
     if request.method == 'POST':
-        form = PropertyUpdateForm(request.POST, instance=property_obj)
-        image_formset = PropertyImageFormSet(request.POST, request.FILES, instance=property_obj)
+        # Handle location fields before creating form
+        area_id = request.POST.get('area')
+        sub_area_id = request.POST.get('sub_area')
         
-        if form.is_valid() and image_formset.is_valid():
-            property_obj = form.save()
-            image_formset.save()
+        # Create mutable copy of POST data
+        post_data = request.POST.copy()
+        
+        # If area is selected but no sub_area, get first sub_area from that area
+        if area_id and not sub_area_id:
+            try:
+                area = Area.objects.get(pk=area_id)
+                first_sub_area = area.sub_areas.first()
+                if first_sub_area:
+                    post_data['sub_area'] = str(first_sub_area.id)
+                else:
+                    # If no sub_area exists, create a default one
+                    default_sub_area = SubArea.objects.create(
+                        name=area.name,
+                        area=area
+                    )
+                    post_data['sub_area'] = str(default_sub_area.id)
+            except Area.DoesNotExist:
+                messages.error(request, f'Invalid area selected: {area_id}')
+            except Exception as e:
+                messages.error(request, f'Error processing location: {str(e)}')
+        
+        form = PropertyUpdateForm(post_data, instance=property_obj)
+        # Limit formset to max 3 forms (existing + new)
+        # Convert to list to avoid "Cannot filter a query once a slice has been taken" error
+        all_existing_images = property_obj.images.all().order_by('order', 'created_at')
+        existing_images_list = list(all_existing_images[:3])
+        # Create queryset from the list
+        if existing_images_list:
+            image_ids = [img.id for img in existing_images_list]
+            existing_images = PropertyImage.objects.filter(id__in=image_ids).order_by('order', 'created_at')
+        else:
+            existing_images = PropertyImage.objects.none()
+        
+        image_formset = PropertyImageFormSet(request.POST, request.FILES, instance=property_obj, queryset=existing_images)
+        
+        # Check if any images were uploaded
+        has_images = False
+        if request.FILES:
+            for key in request.FILES:
+                if 'image' in key:
+                    has_images = True
+                    break
+        
+        # Always validate image formset if it's bound (has data), even if no new images uploaded
+        # This is necessary to process deletions of existing images and new uploads
+        # Images are optional, so we only validate if the formset is bound
+        images_valid = True
+        if image_formset.is_bound:
+            import logging
+            logger = logging.getLogger(__name__)
+            
+            # For each form in the formset, check if it has a file and make it required if so
+            for form_item in image_formset:
+                if form_item.fields.get('image'):
+                    # Check if this form has a file upload
+                    has_file = False
+                    if hasattr(form_item, 'files') and form_item.files:
+                        if 'image' in form_item.files and form_item.files['image']:
+                            has_file = True
+                    
+                    # Also check request.FILES as fallback
+                    if not has_file and form_item.prefix:
+                        for key in request.FILES.keys():
+                            if form_item.prefix in key and 'image' in key:
+                                has_file = True
+                                break
+                    
+                    # If form has a file, make it required; otherwise optional
+                    if has_file and not form_item.instance.pk:
+                        form_item.fields['image'].required = True
+                        logger.info(f'Form {form_item.prefix} has file - making image required')
+                    else:
+                        form_item.fields['image'].required = False
+            
+            images_valid = image_formset.is_valid()
+            
+            # Debug: Log validation errors if any
+            if not images_valid:
+                logger.error(f'Image formset validation errors: {image_formset.errors}')
+                logger.error(f'Image formset non-form errors: {image_formset.non_form_errors()}')
+                # Log all file keys for debugging
+                logger.error(f'Files in request.FILES: {list(request.FILES.keys())}')
+                # Also log which forms have files
+                for idx, form_item in enumerate(image_formset):
+                    logger.error(f'Form {idx} prefix: {form_item.prefix}, has instance: {bool(form_item.instance.pk)}')
+                    if form_item.prefix:
+                        for key in request.FILES.keys():
+                            if form_item.prefix in key:
+                                logger.error(f'Form {idx} ({form_item.prefix}) has file key: {key}')
+        
+        if form.is_valid() and images_valid:
+            property_obj = form.save(commit=False)
+            
+            # Double-check sub_area is set
+            if not property_obj.sub_area_id and area_id:
+                try:
+                    area = Area.objects.get(pk=area_id)
+                    first_sub_area = area.sub_areas.first()
+                    if first_sub_area:
+                        property_obj.sub_area = first_sub_area
+                    else:
+                        default_sub_area = SubArea.objects.create(
+                            name=area.name,
+                            area=area
+                        )
+                        property_obj.sub_area = default_sub_area
+                except Exception as e:
+                    messages.error(request, f'Error setting location: {str(e)}')
+            
+            property_obj.save()
+            
+            # Always save image formset if it's bound (to process deletions and new uploads)
+            if image_formset.is_bound and images_valid:
+                # Ensure the formset instance is set to the property
+                image_formset.instance = property_obj
+                
+                # Save the formset - ensure all forms with files are saved
+                try:
+                    import logging
+                    logger = logging.getLogger(__name__)
+                    
+                    # Before saving, check which forms have files for debugging
+                    forms_with_files = []
+                    for idx, form_item in enumerate(image_formset):
+                        if not form_item.instance.pk:  # New form
+                            has_file = False
+                            if hasattr(form_item, 'files') and form_item.files:
+                                if 'image' in form_item.files and form_item.files['image']:
+                                    has_file = True
+                            if not has_file and form_item.prefix:
+                                for key in request.FILES.keys():
+                                    if form_item.prefix in key and 'image' in key:
+                                        has_file = True
+                                        break
+                            if has_file:
+                                forms_with_files.append((idx, form_item.prefix))
+                    
+                    logger.info(f'Forms with files before save: {len(forms_with_files)}')
+                    
+                    # Save the formset
+                    saved_instances = image_formset.save()
+                    logger.info(f'Formset saved {len(saved_instances)} instances')
+                    
+                    # Check if any forms with files weren't saved (fallback)
+                    # This can happen if has_changed() returns False
+                    for idx, form_item in enumerate(image_formset):
+                        if not form_item.instance.pk:  # Still no instance after save
+                            has_file = False
+                            file_obj = None
+                            
+                            if hasattr(form_item, 'files') and form_item.files:
+                                if 'image' in form_item.files and form_item.files['image']:
+                                    has_file = True
+                                    file_obj = form_item.files['image']
+                            
+                            if not has_file and form_item.prefix:
+                                for key in request.FILES.keys():
+                                    if form_item.prefix in key and 'image' in key:
+                                        has_file = True
+                                        file_obj = request.FILES[key]
+                                        break
+                            
+                            if has_file and file_obj:
+                                # This form has a file but wasn't saved - save it manually
+                                caption = form_item.cleaned_data.get('caption', '') if form_item.cleaned_data else ''
+                                max_order = PropertyImage.objects.filter(property=property_obj).aggregate(
+                                    max_order=Max('order')
+                                )['max_order'] or -1
+                                
+                                new_image = PropertyImage.objects.create(
+                                    property=property_obj,
+                                    image=file_obj,
+                                    caption=caption,
+                                    order=max_order + 1,
+                                    is_primary=False
+                                )
+                                logger.info(f'Manually saved image {new_image.id} for form {form_item.prefix}')
+                    
+                    # After saving, reorder all images to ensure sequential ordering
+                    all_images = PropertyImage.objects.filter(property=property_obj).order_by('order', 'created_at')
+                    for idx, img in enumerate(all_images):
+                        if img.order != idx:
+                            img.order = idx
+                            img.save(update_fields=['order'])
+                    
+                    # Limit to 3 images total - delete any excess images (keep first 3)
+                    excess_images = PropertyImage.objects.filter(property=property_obj).order_by('order', 'created_at')[3:]
+                    if excess_images.exists():
+                        excess_count = excess_images.count()
+                        excess_images.delete()
+                        messages.info(request, f'Removed {excess_count} excess image(s). Maximum 3 images allowed.')
+                    
+                except Exception as e:
+                    import logging
+                    logger = logging.getLogger(__name__)
+                    logger.error(f'Error saving image formset: {str(e)}', exc_info=True)
+                    logger.error(f'Formset errors: {image_formset.errors}')
+                    messages.error(request, f'Error saving images: {str(e)}')
+                    # Re-render form with errors
+                    context = {
+                        'form': form,
+                        'image_formset': image_formset,
+                        'property': property_obj,
+                    }
+                    return render(request, 'listings/property_update.html', context)
+            
             messages.success(request, 'Property updated successfully!')
             return redirect('listings:property_detail', pk=property_obj.pk)
+        else:
+            # Display form errors
+            if not form.is_valid():
+                for field, errors in form.errors.items():
+                    for error in errors:
+                        messages.error(request, f'{field}: {error}')
+            if not images_valid:
+                for form_item in image_formset:
+                    if form_item.errors:
+                        for field, errors in form_item.errors.items():
+                            for error in errors:
+                                messages.error(request, f'Image {field}: {error}')
     else:
         form = PropertyUpdateForm(instance=property_obj)
-        image_formset = PropertyImageFormSet(instance=property_obj)
+        # Limit formset to show max 3 forms (existing images + empty slots)
+        # If there are more than 3 existing images, only show first 3
+        # Convert to list to avoid "Cannot filter a query once a slice has been taken" error
+        all_existing_images = property_obj.images.all().order_by('order', 'created_at')
+        existing_images_list = list(all_existing_images[:3])
+        # Create queryset from the list
+        from django.db.models import Q
+        if existing_images_list:
+            image_ids = [img.id for img in existing_images_list]
+            existing_images = PropertyImage.objects.filter(id__in=image_ids).order_by('order', 'created_at')
+        else:
+            existing_images = PropertyImage.objects.none()
+        
+        image_formset = PropertyImageFormSet(instance=property_obj, queryset=existing_images)
+        
+        # If there are more than 3 images, delete the excess ones
+        excess_images = all_existing_images[3:]
+        if excess_images.exists():
+            excess_count = excess_images.count()
+            excess_images.delete()
+            if excess_count > 0:
+                messages.info(request, f'Removed {excess_count} excess image(s). Maximum 3 images allowed.')
     
     context = {
         'form': form,

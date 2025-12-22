@@ -72,6 +72,10 @@
     <!-- Category Filter Bar -->
     <div class="category-filter-bar">
         <div class="container">
+            <a href="{% url 'listings:property_list' %}?category=family" class="category-btn">
+                <span class="category-icon">👨‍👩‍👧‍👦</span>
+                <span class="category-text">Family</span>
+            </a>
             <a href="{% url 'listings:property_list' %}?category=full_flat" class="category-btn">
                 <span class="category-icon">🏢</span>
                 <span class="category-text">Full Flat</span>
@@ -103,10 +107,6 @@
             <a href="{% url 'listings:property_list' %}?category=bachelor" class="category-btn">
                 <span class="category-icon">👔</span>
                 <span class="category-text">Bachelor</span>
-            </a>
-            <a href="{% url 'listings:property_list' %}?category=family" class="category-btn">
-                <span class="category-icon">👨‍👩‍👧‍👦</span>
-                <span class="category-text">Family</span>
             </a>
         </div>
     </div>
@@ -154,6 +154,7 @@
                 <div class="search-modal-section">
                     <label class="search-modal-label">Category</label>
                     <div class="category-filter-buttons">
+                        <button type="button" class="category-filter-btn" data-category="family">Family</button>
                         <button type="button" class="category-filter-btn" data-category="full_flat">Full Flat</button>
                         <button type="button" class="category-filter-btn" data-category="single_room">Single Room</button>
                         <button type="button" class="category-filter-btn" data-category="single_seat">Single Seat</button>
@@ -162,7 +163,6 @@
                         <button type="button" class="category-filter-btn" data-category="hostel">Hostel</button>
                         <button type="button" class="category-filter-btn" data-category="shop">Shop</button>
                         <button type="button" class="category-filter-btn" data-category="bachelor">Bachelor</button>
-                        <button type="button" class="category-filter-btn" data-category="family">Family</button>
                     </div>
                     <input type="hidden" name="category" id="selected-category" value="">
                 </div>

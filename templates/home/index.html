@@ -30,6 +30,7 @@
 
 {% block content %}
 <!-- Hero Banner Section -->
+{% comment %}
 <div class="hero-banner">
     <div class="container">
         <div class="hero-content">
@@ -64,6 +65,7 @@
         </div>
     </div>
 </div>
+{% endcomment %}
 
 <!-- Featured Properties Section -->
 <div class="featured-section">
@@ -93,6 +95,7 @@
                             </label>
                             <select name="category" id="filter_category" class="filter-select">
                                 <option value="">All Categories</option>
+                                <option value="family">Family</option>
                                 <option value="full_flat">Full Flat</option>
                                 <option value="single_room">Single Room</option>
                                 <option value="single_seat">Single Seat</option>
@@ -101,7 +104,6 @@
                                 <option value="hostel">Hostel</option>
                                 <option value="shop">Shop</option>
                                 <option value="bachelor">Bachelor</option>
-                                <option value="family">Family</option>
                             </select>
                         </div>
                         
@@ -128,6 +130,44 @@
                                 <i class="fas fa-dollar-sign"></i> Min Price
                             </label>
                             <input type="number" name="min_price" id="filter_min_price" class="filter-input" placeholder="Min rent" min="0" step="100">
+                        </div>
+                    </div>
+                    
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label for="filter_division" class="filter-label">
+                                <i class="fas fa-map-marked-alt"></i> Division
+                            </label>
+                            <select name="division" id="filter_division" class="filter-select" onchange="loadFilterDistricts(this.value)">
+                                <option value="">All Divisions</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="filter_district" class="filter-label">
+                                <i class="fas fa-city"></i> District
+                            </label>
+                            <select name="district" id="filter_district" class="filter-select" onchange="loadFilterAreas(this.value)" disabled>
+                                <option value="">Select division first</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="filter_area" class="filter-label">
+                                <i class="fas fa-map-marker-alt"></i> Area / Thana
+                            </label>
+                            <select name="area" id="filter_area" class="filter-select" onchange="loadFilterSubAreas(this.value)" disabled>
+                                <option value="">Select district first</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="filter_sub_area" class="filter-label">
+                                <i class="fas fa-location-dot"></i> Sub Area
+                            </label>
+                            <select name="sub_area" id="filter_sub_area" class="filter-select" disabled>
+                                <option value="">Select area first (Optional)</option>
+                            </select>
                         </div>
                     </div>
                     

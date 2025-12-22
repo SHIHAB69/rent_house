@@ -1,247 +1,1522 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Edit Property - RentHouse{% endblock %}
+{% block title %}Edit Property - Find My Home{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/listings.css' %}">
+<link rel="stylesheet" href="{% static 'css/property-form.css' %}">
 {% endblock %}
 
 {% block content %}
-<div class="property-form-container">
-    <div class="property-form-section">
-        <h2 class="property-form-title">Edit Property: {{ property.title }}</h2>
-
-        <form method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            
-            <!-- Same form structure as create.html -->
-            <!-- Basic Information -->
-            <div class="form-section">
-                <h3 class="form-section-title">Basic Information</h3>
-                
-                <div class="form-group">
-                    <label for="{{ form.title.id_for_label }}" class="form-label">Property Title *</label>
-                    {{ form.title }}
-                    {% if form.title.errors %}
-                        <div class="form-error">{{ form.title.errors }}</div>
-                    {% endif %}
-                </div>
-
-                <div class="form-group">
-                    <label for="{{ form.description.id_for_label }}" class="form-label">Description *</label>
-                    {{ form.description }}
-                    {% if form.description.errors %}
-                        <div class="form-error">{{ form.description.errors }}</div>
-                    {% endif %}
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="{{ form.property_type.id_for_label }}" class="form-label">Property Type *</label>
-                        {{ form.property_type }}
-                        {% if form.property_type.errors %}
-                            <div class="form-error">{{ form.property_type.errors }}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="form-group">
-                        <label for="{{ form.category.id_for_label }}" class="form-label">Category *</label>
-                        {{ form.category }}
-                        {% if form.category.errors %}
-                            <div class="form-error">{{ form.category.errors }}</div>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="{{ form.status.id_for_label }}" class="form-label">Status</label>
-                    {{ form.status }}
-                    {% if form.status.errors %}
-                        <div class="form-error">{{ form.status.errors }}</div>
-                    {% endif %}
-                </div>
+<div class="modern-form-wrapper">
+    <!-- Form Header -->
+    <div class="form-header">
+        <div class="form-header-content">
+            <div class="form-icon-wrapper">
+                <span class="form-icon">🏠</span>
             </div>
-
-            <!-- Location -->
-            <div class="form-section">
-                <h3 class="form-section-title">Location</h3>
-                
-                <div class="form-group">
-                    <label for="{{ form.sub_area.id_for_label }}" class="form-label">Sub Area *</label>
-                    {{ form.sub_area }}
-                    {% if form.sub_area.errors %}
-                        <div class="form-error">{{ form.sub_area.errors }}</div>
-                    {% endif %}
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="{{ form.sector_no.id_for_label }}" class="form-label">Sector No</label>
-                        {{ form.sector_no }}
-                        {% if form.sector_no.errors %}
-                            <div class="form-error">{{ form.sector_no.errors }}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="form-group">
-                        <label for="{{ form.road_no.id_for_label }}" class="form-label">Road No</label>
-                        {{ form.road_no }}
-                        {% if form.road_no.errors %}
-                            <div class="form-error">{{ form.road_no.errors }}</div>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="{{ form.house_no.id_for_label }}" class="form-label">House No</label>
-                        {{ form.house_no }}
-                        {% if form.house_no.errors %}
-                            <div class="form-error">{{ form.house_no.errors }}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="form-group">
-                        <label for="{{ form.floor_no.id_for_label }}" class="form-label">Floor</label>
-                        {{ form.floor_no }}
-                        {% if form.floor_no.errors %}
-                            <div class="form-error">{{ form.floor_no.errors }}</div>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="{{ form.short_address.id_for_label }}" class="form-label">Short Address / Landmark *</label>
-                    {{ form.short_address }}
-                    {% if form.short_address.errors %}
-                        <div class="form-error">{{ form.short_address.errors }}</div>
-                    {% endif %}
-                </div>
+            <div>
+                <h1 class="form-main-title">Edit Property: {{ property.title }}</h1>
+                <p class="form-subtitle">Update the details of your property listing</p>
             </div>
-
-            <!-- Property Details -->
-            <div class="form-section">
-                <h3 class="form-section-title">Property Details</h3>
-                
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="{{ form.bedrooms.id_for_label }}" class="form-label">Bedrooms *</label>
-                        {{ form.bedrooms }}
-                        {% if form.bedrooms.errors %}
-                            <div class="form-error">{{ form.bedrooms.errors }}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="form-group">
-                        <label for="{{ form.bathrooms.id_for_label }}" class="form-label">Bathrooms *</label>
-                        {{ form.bathrooms }}
-                        {% if form.bathrooms.errors %}
-                            <div class="form-error">{{ form.bathrooms.errors }}</div>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="{{ form.balconies.id_for_label }}" class="form-label">Balconies</label>
-                        {{ form.balconies }}
-                        {% if form.balconies.errors %}
-                            <div class="form-error">{{ form.balconies.errors }}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="form-group">
-                        <label for="{{ form.size_sqft.id_for_label }}" class="form-label">Size (sqft) *</label>
-                        {{ form.size_sqft }}
-                        {% if form.size_sqft.errors %}
-                            <div class="form-error">{{ form.size_sqft.errors }}</div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-
-            <!-- Rent Information -->
-            <div class="form-section">
-                <h3 class="form-section-title">Rent Information</h3>
-                
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="{{ form.monthly_rent.id_for_label }}" class="form-label">Monthly Rent (BDT) *</label>
-                        {{ form.monthly_rent }}
-                        {% if form.monthly_rent.errors %}
-                            <div class="form-error">{{ form.monthly_rent.errors }}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="form-group">
-                        <label for="{{ form.advance_payment.id_for_label }}" class="form-label">Advance Payment (BDT)</label>
-                        {{ form.advance_payment }}
-                        {% if form.advance_payment.errors %}
-                            <div class="form-error">{{ form.advance_payment.errors }}</div>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="{{ form.gender_preference.id_for_label }}" class="form-label">Gender Preference</label>
-                        {{ form.gender_preference }}
-                        {% if form.gender_preference.errors %}
-                            <div class="form-error">{{ form.gender_preference.errors }}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="form-group">
-                        <label for="{{ form.available_from.id_for_label }}" class="form-label">Available From *</label>
-                        {{ form.available_from }}
-                        {% if form.available_from.errors %}
-                            <div class="form-error">{{ form.available_from.errors }}</div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-
-            <!-- Contact Information -->
-            <div class="form-section">
-                <h3 class="form-section-title">Contact Information</h3>
-                
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="{{ form.contact_phone.id_for_label }}" class="form-label">Contact Phone *</label>
-                        {{ form.contact_phone }}
-                        {% if form.contact_phone.errors %}
-                            <div class="form-error">{{ form.contact_phone.errors }}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="form-group">
-                        <label for="{{ form.contact_email.id_for_label }}" class="form-label">Contact Email</label>
-                        {{ form.contact_email }}
-                        {% if form.contact_email.errors %}
-                            <div class="form-error">{{ form.contact_email.errors }}</div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-
-            <!-- Images -->
-            <div class="form-section">
-                <h3 class="form-section-title">Property Images</h3>
-                {{ image_formset.management_form }}
-                {% for form in image_formset %}
-                    <div class="form-group">
-                        {{ form.as_p }}
-                    </div>
-                {% endfor %}
-            </div>
-
-            <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
-                <a href="{% url 'listings:property_detail' pk=property.pk %}" class="btn btn-outline">Cancel</a>
-                <button type="submit" class="btn btn-primary">Update Property</button>
-            </div>
-        </form>
+        </div>
     </div>
+
+    <!-- Progress Steps -->
+    <div class="form-progress">
+        <div class="progress-step active" data-step="1">
+            <div class="step-number">1</div>
+            <div class="step-label">Basic Info</div>
+        </div>
+        <div class="progress-line"></div>
+        <div class="progress-step" data-step="2">
+            <div class="step-number">2</div>
+            <div class="step-label">Location</div>
+        </div>
+        <div class="progress-line"></div>
+        <div class="progress-step" data-step="3">
+            <div class="step-number">3</div>
+            <div class="step-label">Details</div>
+        </div>
+        <div class="progress-line"></div>
+        <div class="progress-step" data-step="4">
+            <div class="step-number">4</div>
+            <div class="step-label">Rent & Contact</div>
+        </div>
+        <div class="progress-line"></div>
+        <div class="progress-step" data-step="5">
+            <div class="step-number">5</div>
+            <div class="step-label">Images</div>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="modern-property-form" id="propertyForm">
+        {% csrf_token %}
+        
+        <!-- Step 1: Basic Information -->
+        <div class="form-step active" data-step="1">
+            <div class="form-step-header">
+                <h2 class="step-title">
+                    <span class="step-icon">📋</span>
+                    Basic Information
+                </h2>
+                <p class="step-description">Provide the essential details about your property</p>
+            </div>
+            
+            <div class="modern-form-grid">
+                <div class="form-field-wrapper full-width">
+                    <label for="{{ form.title.id_for_label }}" class="modern-label">
+                        <span class="label-icon">🏷️</span>
+                        Property Title <span class="required-star">*</span>
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.title }}
+                    </div>
+                    {% if form.title.errors %}
+                        <div class="field-error">{{ form.title.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field-wrapper full-width">
+                    <label for="{{ form.description.id_for_label }}" class="modern-label">
+                        <span class="label-icon">📝</span>
+                        Description <span class="required-star">*</span>
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.description }}
+                    </div>
+                    {% if form.description.errors %}
+                        <div class="field-error">{{ form.description.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label for="{{ form.category.id_for_label }}" class="modern-label">
+                        <span class="label-icon">📂</span>
+                        Category <span class="required-star">*</span>
+                    </label>
+                    <div class="select-wrapper">
+                        {{ form.category }}
+                        <span class="select-arrow">▼</span>
+                    </div>
+                    {% if form.category.errors %}
+                        <div class="field-error">{{ form.category.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field-wrapper full-width" id="property-type-wrapper" style="display: none;">
+                    <label class="modern-label">
+                        <span class="label-icon">🏘️</span>
+                        Property Type <span class="required-star">*</span>
+                    </label>
+                    <div class="property-type-buttons" id="property-type-buttons">
+                        <!-- Residential Property Types -->
+                        <button type="button" class="property-type-btn" data-category="RESIDENTIAL" data-value="FULL_FLAT" onclick="selectPropertyType(this, 'FULL_FLAT')">
+                            <span class="property-type-icon">🏢</span>
+                            <span class="property-type-text">Full Flat</span>
+                        </button>
+                        <button type="button" class="property-type-btn" data-category="RESIDENTIAL" data-value="SINGLE_ROOM" onclick="selectPropertyType(this, 'SINGLE_ROOM')">
+                            <span class="property-type-icon">🚪</span>
+                            <span class="property-type-text">Single Room</span>
+                        </button>
+                        <button type="button" class="property-type-btn" data-category="RESIDENTIAL" data-value="SINGLE_SEAT" onclick="selectPropertyType(this, 'SINGLE_SEAT')">
+                            <span class="property-type-icon">🪑</span>
+                            <span class="property-type-text">Single Seat</span>
+                        </button>
+                        <button type="button" class="property-type-btn" data-category="RESIDENTIAL" data-value="SUBLET" onclick="selectPropertyType(this, 'SUBLET')">
+                            <span class="property-type-icon">🏠</span>
+                            <span class="property-type-text">Sublet</span>
+                        </button>
+                        <button type="button" class="property-type-btn" data-category="RESIDENTIAL" data-value="BACHELOR" onclick="selectPropertyType(this, 'BACHELOR')">
+                            <span class="property-type-icon">👔</span>
+                            <span class="property-type-text">Bachelor</span>
+                        </button>
+                        <button type="button" class="property-type-btn" data-category="RESIDENTIAL" data-value="FAMILY" onclick="selectPropertyType(this, 'FAMILY')">
+                            <span class="property-type-icon">👨‍👩‍👧‍👦</span>
+                            <span class="property-type-text">Family</span>
+                        </button>
+                        <button type="button" class="property-type-btn" data-category="RESIDENTIAL" data-value="HOSTEL" onclick="selectPropertyType(this, 'HOSTEL')">
+                            <span class="property-type-icon">🛏️</span>
+                            <span class="property-type-text">Hostel</span>
+                        </button>
+                        <!-- Commercial Property Types -->
+                        <button type="button" class="property-type-btn" data-category="COMMERCIAL" data-value="OFFICE" onclick="selectPropertyType(this, 'OFFICE')">
+                            <span class="property-type-icon">🏢</span>
+                            <span class="property-type-text">Office</span>
+                        </button>
+                        <button type="button" class="property-type-btn" data-category="COMMERCIAL" data-value="SHOP" onclick="selectPropertyType(this, 'SHOP')">
+                            <span class="property-type-icon">🏪</span>
+                            <span class="property-type-text">Shop</span>
+                        </button>
+                    </div>
+                    <!-- Hidden input to store the selected value -->
+                    <input type="hidden" name="property_type" id="id_property_type" value="{{ property.property_type|default:'' }}" required>
+                    {% if form.property_type.errors %}
+                        <div class="field-error">{{ form.property_type.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label for="{{ form.status.id_for_label }}" class="modern-label">
+                        <span class="label-icon">📊</span>
+                        Status <span class="required-star">*</span>
+                    </label>
+                    <div class="select-wrapper">
+                        {{ form.status }}
+                        <span class="select-arrow">▼</span>
+                    </div>
+                    {% if form.status.errors %}
+                        <div class="field-error">{{ form.status.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Location -->
+        <div class="form-step" data-step="2">
+            <div class="form-step-header">
+                <h2 class="step-title">
+                    <span class="step-icon">📍</span>
+                    Location Details
+                </h2>
+                <p class="step-description">Where is your property located?</p>
+            </div>
+            
+            <div class="modern-form-grid">
+                <div class="form-field-wrapper">
+                    <label for="division" class="modern-label">
+                        <span class="label-icon">🗺️</span>
+                        Division <span class="required-star">*</span>
+                    </label>
+                    <div class="select-wrapper">
+                        <select name="division" id="division" class="modern-input" required onchange="loadDistrictsForForm(this.value)">
+                            <option value="">Select division</option>
+                        </select>
+                        <span class="select-arrow">▼</span>
+                    </div>
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label for="district" class="modern-label">
+                        <span class="label-icon">📍</span>
+                        District <span class="required-star">*</span>
+                    </label>
+                    <div class="select-wrapper">
+                        <select name="district" id="district" class="modern-input" required onchange="loadAreasForForm(this.value)" disabled>
+                            <option value="">Select division first</option>
+                        </select>
+                        <span class="select-arrow">▼</span>
+                    </div>
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label for="area" class="modern-label">
+                        <span class="label-icon">🏘️</span>
+                        Area / Thana <span class="required-star">*</span>
+                    </label>
+                    <div class="select-wrapper">
+                        <select name="area" id="area" class="modern-input" required onchange="loadSubAreasForForm(this.value)" disabled>
+                            <option value="">Select district first</option>
+                        </select>
+                        <span class="select-arrow">▼</span>
+                    </div>
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label for="sub_area" class="modern-label">
+                        <span class="label-icon">🏡</span>
+                        Sub Area
+                    </label>
+                    <div class="select-wrapper">
+                        <select name="sub_area" id="sub_area" class="modern-input" disabled>
+                            <option value="">Select area first (Optional)</option>
+                        </select>
+                        <span class="select-arrow">▼</span>
+                    </div>
+                    {% if form.sub_area.errors %}
+                        <div class="field-error">{{ form.sub_area.errors.0 }}</div>
+                    {% endif %}
+                    <!-- Hidden field for Django form validation (if not already hidden) -->
+                    {% if form.sub_area.field.widget.input_type != 'hidden' %}
+                        {{ form.sub_area }}
+                    {% endif %}
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label for="{{ form.sector_no.id_for_label }}" class="modern-label">
+                        <span class="label-icon">🔢</span>
+                        Sector No
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.sector_no }}
+                    </div>
+                    {% if form.sector_no.errors %}
+                        <div class="field-error">{{ form.sector_no.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label for="{{ form.road_no.id_for_label }}" class="modern-label">
+                        <span class="label-icon">🛣️</span>
+                        Road No
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.road_no }}
+                    </div>
+                    {% if form.road_no.errors %}
+                        <div class="field-error">{{ form.road_no.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label for="{{ form.house_no.id_for_label }}" class="modern-label">
+                        <span class="label-icon">🏠</span>
+                        House No
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.house_no }}
+                    </div>
+                    {% if form.house_no.errors %}
+                        <div class="field-error">{{ form.house_no.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label for="{{ form.floor_no.id_for_label }}" class="modern-label">
+                        <span class="label-icon">📊</span>
+                        Floor No
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.floor_no }}
+                    </div>
+                    {% if form.floor_no.errors %}
+                        <div class="field-error">{{ form.floor_no.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field-wrapper full-width">
+                    <label for="{{ form.short_address.id_for_label }}" class="modern-label">
+                        <span class="label-icon">🔖</span>
+                        Short Address / Landmark <span class="required-star">*</span>
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.short_address }}
+                    </div>
+                    {% if form.short_address.errors %}
+                        <div class="field-error">{{ form.short_address.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Property Details -->
+        <div class="form-step" data-step="3">
+            <div class="form-step-header">
+                <h2 class="step-title">
+                    <span class="step-icon">⚙️</span>
+                    Property Details
+                </h2>
+                <p class="step-description">Specify the features and specifications</p>
+            </div>
+            
+            <div class="modern-form-grid">
+                <div class="form-field-wrapper">
+                    <label for="{{ form.bedrooms.id_for_label }}" class="modern-label">
+                        <span class="label-icon">🛏️</span>
+                        Bedrooms <span class="required-star">*</span>
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.bedrooms }}
+                    </div>
+                    {% if form.bedrooms.errors %}
+                        <div class="field-error">{{ form.bedrooms.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label for="{{ form.bathrooms.id_for_label }}" class="modern-label">
+                        <span class="label-icon">🚿</span>
+                        Bathrooms <span class="required-star">*</span>
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.bathrooms }}
+                    </div>
+                    {% if form.bathrooms.errors %}
+                        <div class="field-error">{{ form.bathrooms.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label for="{{ form.balconies.id_for_label }}" class="modern-label">
+                        <span class="label-icon">🌴</span>
+                        Balconies
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.balconies }}
+                    </div>
+                    {% if form.balconies.errors %}
+                        <div class="field-error">{{ form.balconies.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label for="{{ form.size_sqft.id_for_label }}" class="modern-label">
+                        <span class="label-icon">📐</span>
+                        Size (sqft) <span class="required-star">*</span>
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.size_sqft }}
+                    </div>
+                    {% if form.size_sqft.errors %}
+                        <div class="field-error">{{ form.size_sqft.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 4: Rent & Contact -->
+        <div class="form-step" data-step="4">
+            <div class="form-step-header">
+                <h2 class="step-title">
+                    <span class="step-icon">💰</span>
+                    Rent & Contact Information
+                </h2>
+                <p class="step-description">Set the rental price and contact details</p>
+            </div>
+            
+            <div class="modern-form-grid">
+                <div class="form-field-wrapper">
+                    <label for="{{ form.monthly_rent.id_for_label }}" class="modern-label">
+                        <span class="label-icon">💵</span>
+                        Monthly Rent (BDT) <span class="required-star">*</span>
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.monthly_rent }}
+                    </div>
+                    {% if form.monthly_rent.errors %}
+                        <div class="field-error">{{ form.monthly_rent.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label for="{{ form.advance_payment.id_for_label }}" class="modern-label">
+                        <span class="label-icon">💳</span>
+                        Advance Payment (BDT)
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.advance_payment }}
+                    </div>
+                    {% if form.advance_payment.errors %}
+                        <div class="field-error">{{ form.advance_payment.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label for="{{ form.gender_preference.id_for_label }}" class="modern-label">
+                        <span class="label-icon">👥</span>
+                        Gender Preference
+                    </label>
+                    <div class="select-wrapper">
+                        {{ form.gender_preference }}
+                        <span class="select-arrow">▼</span>
+                    </div>
+                    {% if form.gender_preference.errors %}
+                        <div class="field-error">{{ form.gender_preference.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label for="{{ form.available_from.id_for_label }}" class="modern-label">
+                        <span class="label-icon">📅</span>
+                        Available From <span class="required-star">*</span>
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.available_from }}
+                    </div>
+                    {% if form.available_from.errors %}
+                        <div class="field-error">{{ form.available_from.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label for="{{ form.contact_phone.id_for_label }}" class="modern-label">
+                        <span class="label-icon">📱</span>
+                        Contact Phone <span class="required-star">*</span>
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.contact_phone }}
+                    </div>
+                    {% if form.contact_phone.errors %}
+                        <div class="field-error">{{ form.contact_phone.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label for="{{ form.contact_email.id_for_label }}" class="modern-label">
+                        <span class="label-icon">📧</span>
+                        Contact Email
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.contact_email }}
+                    </div>
+                    {% if form.contact_email.errors %}
+                        <div class="field-error">{{ form.contact_email.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 5: Images -->
+        <div class="form-step" data-step="5">
+            <div class="form-step-header">
+                <h2 class="step-title">
+                    <span class="step-icon">📸</span>
+                    Property Images
+                </h2>
+                <p class="step-description">Upload photos to showcase your property</p>
+            </div>
+            
+            <div class="image-upload-section">
+                {{ image_formset.management_form }}
+                <div class="image-upload-grid">
+                    {% for form in image_formset %}
+                        <div class="image-upload-card">
+                            <div class="image-upload-area">
+                                <input type="file" 
+                                       name="{{ form.image.html_name }}" 
+                                       id="{{ form.image.id_for_label }}" 
+                                       accept="image/*" 
+                                       class="image-file-input"
+                                       onchange="previewImage(this, 'preview-{{ forloop.counter0 }}')">
+                                <label for="{{ form.image.id_for_label }}" class="image-upload-label" {% if form.instance.pk and form.instance.image %}style="display: none;"{% endif %}>
+                                    <div class="upload-icon">📷</div>
+                                    <div class="upload-text">Click to upload</div>
+                                    <div class="upload-hint">or drag & drop</div>
+                                </label>
+                                {% if form.instance.pk and form.instance.image %}
+                                    <img id="preview-{{ forloop.counter0 }}" class="image-preview" src="{{ form.instance.image.url }}" style="display: block;">
+                                    <button type="button" 
+                                            class="image-delete-btn" 
+                                            onclick="removeImage(this, 'preview-{{ forloop.counter0 }}', '{{ form.prefix }}')"
+                                            title="Delete image">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                {% else %}
+                                    <img id="preview-{{ forloop.counter0 }}" class="image-preview" style="display: none;">
+                                {% endif %}
+                            </div>
+                            <div class="image-caption-field">
+                                <input type="text" 
+                                       name="{{ form.caption.html_name }}" 
+                                       placeholder="Image caption (optional)"
+                                       value="{{ form.caption.value|default:'' }}"
+                                       class="modern-input">
+                                <!-- Hidden fields for order and is_primary to prevent validation errors -->
+                                {% if form.order %}
+                                    <input type="hidden" name="{{ form.order.html_name }}" value="{% if form.instance.pk and form.instance.order %}{{ form.instance.order }}{% else %}{{ forloop.counter0 }}{% endif %}" id="{{ form.order.id_for_label }}">
+                                {% endif %}
+                                {% if form.is_primary %}
+                                    <input type="hidden" name="{{ form.is_primary.html_name }}" value="{% if form.instance.pk and form.instance.is_primary %}1{% else %}0{% endif %}" id="{{ form.is_primary.id_for_label }}">
+                                {% endif %}
+                                <!-- DELETE field - always render for formsets with can_delete=True -->
+                                {% if form.DELETE %}
+                                    {{ form.DELETE.as_hidden }}
+                                {% else %}
+                                    <!-- Fallback: create DELETE field manually if not provided by formset -->
+                                    <input type="hidden" name="{{ form.prefix }}-DELETE" id="id_{{ form.prefix }}-DELETE" value="off" data-form-index="{{ forloop.counter0 }}">
+                                {% endif %}
+                                {% if form.id %}
+                                    {{ form.id.as_hidden }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <a href="{% url 'listings:property_detail' pk=property.pk %}" class="btn-modern btn-cancel">
+                <span>✕</span> Cancel
+            </a>
+            <div class="form-navigation">
+                <button type="button" class="btn-modern btn-previous" id="prevBtn" onclick="changeStep(-1)" style="display: none;">
+                    <span>←</span> Previous
+                </button>
+                <button type="button" class="btn-modern btn-next" id="nextBtn" onclick="changeStep(1)">
+                    Next <span>→</span>
+                </button>
+                <button type="submit" class="btn-modern btn-submit" id="submitBtn" style="display: none;">
+                    <span>✨</span> Update Property
+                </button>
+            </div>
+        </div>
+    </form>
 </div>
 {% endblock %}
 
+{% block extra_js %}
+<script>
+let currentStep = 0;
+const totalSteps = 5;
+
+// Get property ID for localStorage key (unique per property)
+const propertyId = '{{ property.pk }}';
+const storageKey = `property_edit_step_${propertyId}`;
+
+document.addEventListener('DOMContentLoaded', function() {
+    const formSteps = document.querySelectorAll('.form-step');
+    const progressSteps = document.querySelectorAll('.progress-step');
+    
+    // Restore saved step from localStorage
+    const savedStep = localStorage.getItem(storageKey);
+    if (savedStep !== null) {
+        const stepIndex = parseInt(savedStep, 10);
+        if (stepIndex >= 0 && stepIndex < totalSteps) {
+            currentStep = stepIndex;
+        }
+    }
+    
+    // Set minimum date for available_from to today
+    const availableFromField = document.getElementById('id_available_from');
+    if (availableFromField) {
+        const today = new Date().toISOString().split('T')[0];
+        availableFromField.setAttribute('min', today);
+    }
+    
+    // Add input event listeners for real-time validation on numeric fields
+    const integerFields = ['id_bedrooms', 'id_bathrooms', 'id_balconies', 'id_size_sqft'];
+    const decimalFields = ['id_monthly_rent', 'id_advance_payment'];
+    
+    // Integer fields (no decimals)
+    integerFields.forEach(fieldId => {
+        const field = document.getElementById(fieldId);
+        if (field) {
+            field.addEventListener('input', function() {
+                // Only allow integers (no decimals)
+                this.value = this.value.replace(/[^0-9]/g, '');
+                // Clear error on valid input
+                if (this.value && !isNaN(this.value)) {
+                    clearFieldError(this);
+                }
+            });
+        }
+    });
+    
+    // Decimal fields (allow decimals)
+    decimalFields.forEach(fieldId => {
+        const field = document.getElementById(fieldId);
+        if (field) {
+            field.addEventListener('input', function() {
+                // Allow numbers and one decimal point
+                let value = this.value.replace(/[^0-9.]/g, '');
+                // Ensure only one decimal point
+                const parts = value.split('.');
+                if (parts.length > 2) {
+                    value = parts[0] + '.' + parts.slice(1).join('');
+                }
+                this.value = value;
+                // Clear error on valid input
+                if (this.value && !isNaN(this.value)) {
+                    clearFieldError(this);
+                }
+            });
+        }
+    });
+    
+    // Add phone validation on input
+    const phoneField = document.getElementById('id_contact_phone');
+    if (phoneField) {
+        phoneField.addEventListener('input', function() {
+            // Only allow numbers
+            this.value = this.value.replace(/[^0-9]/g, '');
+            // Limit to 11 digits
+            if (this.value.length > 11) {
+                this.value = this.value.slice(0, 11);
+            }
+        });
+    }
+    
+    // Add email validation on blur
+    const emailField = document.getElementById('id_contact_email');
+    if (emailField) {
+        emailField.addEventListener('blur', function() {
+            if (this.value.trim()) {
+                validateEmail(this);
+            }
+        });
+    }
+    
+    // Show saved step or first step by default
+    showStep(currentStep);
+    
+    // Add click handlers to progress steps
+    progressSteps.forEach((step, index) => {
+        step.addEventListener('click', function() {
+            if (index <= currentStep) {
+                showStep(index);
+            }
+        });
+    });
+});
+
+// Show specific step
+function showStep(stepIndex) {
+    const formSteps = document.querySelectorAll('.form-step');
+    const progressSteps = document.querySelectorAll('.progress-step');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    currentStep = stepIndex;
+    
+    // Save current step to localStorage
+    localStorage.setItem(storageKey, stepIndex.toString());
+    
+    // Hide all form steps
+    formSteps.forEach((step, index) => {
+        if (index === stepIndex) {
+            step.classList.add('active');
+        } else {
+            step.classList.remove('active');
+        }
+    });
+    
+    // Update progress indicators
+    progressSteps.forEach((step, index) => {
+        if (index <= stepIndex) {
+            step.classList.add('active');
+        } else {
+            step.classList.remove('active');
+        }
+    });
+    
+    // Update navigation buttons
+    if (stepIndex === 0) {
+        // First step
+        prevBtn.style.display = 'none';
+        nextBtn.style.display = 'flex';
+        submitBtn.style.display = 'none';
+    } else if (stepIndex === totalSteps - 1) {
+        // Last step
+        prevBtn.style.display = 'flex';
+        nextBtn.style.display = 'none';
+        submitBtn.style.display = 'flex';
+    } else {
+        // Middle steps
+        prevBtn.style.display = 'flex';
+        nextBtn.style.display = 'flex';
+        submitBtn.style.display = 'none';
+    }
+    
+    // Scroll to top of form
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Change step
+function changeStep(direction) {
+    const newStep = currentStep + direction;
+    
+    if (newStep >= 0 && newStep < totalSteps) {
+        // Optional: Validate current step before moving
+        if (direction > 0 && !validateStep(currentStep)) {
+            return;
+        }
+        showStep(newStep);
+    }
+}
+
+// Helper function to show field error
+function showFieldError(field, message) {
+    field.classList.add('error');
+    field.style.animation = 'shake 0.5s';
+    setTimeout(() => {
+        field.style.animation = '';
+    }, 500);
+    
+    // Remove existing error message for this field
+    const existingError = field.parentElement.querySelector('.field-validation-error');
+    if (existingError) {
+        existingError.remove();
+    }
+    
+    // Add error message
+    const errorDiv = document.createElement('div');
+    errorDiv.className = 'field-validation-error';
+    errorDiv.textContent = message;
+    errorDiv.style.cssText = 'color: #ef4444; font-size: 0.875rem; margin-top: 0.25rem;';
+    field.parentElement.appendChild(errorDiv);
+}
+
+// Helper function to clear field error
+function clearFieldError(field) {
+    field.classList.remove('error');
+    const errorDiv = field.parentElement.querySelector('.field-validation-error');
+    if (errorDiv) {
+        errorDiv.remove();
+    }
+}
+
+// Validate numeric field (supports both integers and decimals)
+function validateNumericField(field, fieldName, min = 0, max = null, allowDecimals = false) {
+    const value = field.value.trim();
+    
+    if (!value) {
+        showFieldError(field, `${fieldName} is required.`);
+        return false;
+    }
+    
+    // Check if it's a valid number (allow decimals if specified)
+    const numberRegex = allowDecimals ? /^\d+(\.\d+)?$/ : /^\d+$/;
+    if (isNaN(value) || !numberRegex.test(value)) {
+        showFieldError(field, `${fieldName} must be a valid number.`);
+        return false;
+    }
+    
+    const numValue = allowDecimals ? parseFloat(value) : parseInt(value, 10);
+    
+    if (numValue < min) {
+        showFieldError(field, `${fieldName} must be at least ${min}.`);
+        return false;
+    }
+    
+    if (max !== null && numValue > max) {
+        showFieldError(field, `${fieldName} must not exceed ${max}.`);
+        return false;
+    }
+    
+    clearFieldError(field);
+    return true;
+}
+
+// Validate phone number
+function validatePhone(field) {
+    const value = field.value.trim();
+    
+    if (!value) {
+        showFieldError(field, 'Contact phone is required.');
+        return false;
+    }
+    
+    // Bangladeshi phone number format: 01XXXXXXXXX (11 digits starting with 01)
+    const phoneRegex = /^01[3-9]\d{8}$/;
+    if (!phoneRegex.test(value)) {
+        showFieldError(field, 'Please enter a valid Bangladeshi phone number (e.g., 01712345678).');
+        return false;
+    }
+    
+    clearFieldError(field);
+    return true;
+}
+
+// Validate email
+function validateEmail(field) {
+    const value = field.value.trim();
+    
+    // Email is optional, but if provided, must be valid
+    if (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+        showFieldError(field, 'Please enter a valid email address.');
+        return false;
+    }
+    
+    if (value) {
+        clearFieldError(field);
+    }
+    return true;
+}
+
+// Validate date field
+function validateDate(field) {
+    const value = field.value.trim();
+    
+    if (!value) {
+        showFieldError(field, 'Available from date is required.');
+        return false;
+    }
+    
+    const selectedDate = new Date(value);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    if (selectedDate < today) {
+        showFieldError(field, 'Available date cannot be in the past.');
+        return false;
+    }
+    
+    clearFieldError(field);
+    return true;
+}
+
+// Validate current step
+function validateStep(stepIndex) {
+    const formStep = document.querySelectorAll('.form-step')[stepIndex];
+    const requiredFields = formStep.querySelectorAll('[required]');
+    let isValid = true;
+    const errors = [];
+    
+    // Step 1: Basic Information
+    if (stepIndex === 0) {
+        const title = document.getElementById('id_title');
+        const description = document.getElementById('id_description');
+        const propertyType = document.getElementById('id_property_type');
+        const category = document.getElementById('id_category');
+        
+        if (!title || !title.value.trim()) {
+            isValid = false;
+            showFieldError(title, 'Property title is required.');
+        } else {
+            clearFieldError(title);
+        }
+        
+        if (!description || !description.value.trim()) {
+            isValid = false;
+            showFieldError(description, 'Description is required.');
+        } else {
+            clearFieldError(description);
+        }
+        
+        if (!propertyType || !propertyType.value) {
+            isValid = false;
+            // Show error near the property type buttons
+            const propertyTypeWrapper = document.querySelector('.property-type-buttons');
+            if (propertyTypeWrapper) {
+                let errorDiv = propertyTypeWrapper.parentElement.querySelector('.field-error');
+                if (!errorDiv) {
+                    errorDiv = document.createElement('div');
+                    errorDiv.className = 'field-error';
+                    propertyTypeWrapper.parentElement.appendChild(errorDiv);
+                }
+                errorDiv.textContent = 'Property type is required.';
+                propertyTypeWrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        } else {
+            // Clear error
+            const propertyTypeWrapper = document.querySelector('.property-type-buttons');
+            if (propertyTypeWrapper) {
+                const errorDiv = propertyTypeWrapper.parentElement.querySelector('.field-error');
+                if (errorDiv && errorDiv.textContent === 'Property type is required.') {
+                    errorDiv.remove();
+                }
+            }
+        }
+        
+        if (!category || !category.value) {
+            isValid = false;
+            showFieldError(category, 'Category is required.');
+        } else {
+            clearFieldError(category);
+        }
+    }
+    
+    // Step 2: Location
+    if (stepIndex === 1) {
+        const division = document.getElementById('division');
+        const district = document.getElementById('district');
+        const area = document.getElementById('area');
+        const shortAddress = document.getElementById('id_short_address');
+        
+        if (!division || !division.value) {
+            isValid = false;
+            showFieldError(division, 'Division is required.');
+        } else {
+            clearFieldError(division);
+        }
+        
+        if (!district || !district.value) {
+            isValid = false;
+            showFieldError(district, 'District is required.');
+        } else {
+            clearFieldError(district);
+        }
+        
+        if (!area || !area.value) {
+            isValid = false;
+            showFieldError(area, 'Area/Thana is required.');
+        } else {
+            clearFieldError(area);
+        }
+        
+        if (!shortAddress || !shortAddress.value.trim()) {
+            isValid = false;
+            showFieldError(shortAddress, 'Short address is required.');
+        } else {
+            clearFieldError(shortAddress);
+        }
+    }
+    
+    // Step 3: Property Details
+    if (stepIndex === 2) {
+        const bedrooms = document.getElementById('id_bedrooms');
+        const bathrooms = document.getElementById('id_bathrooms');
+        const sizeSqft = document.getElementById('id_size_sqft');
+        const balconies = document.getElementById('id_balconies');
+        
+        if (bedrooms && !validateNumericField(bedrooms, 'Bedrooms', 0, 50)) {
+            isValid = false;
+        }
+        
+        if (bathrooms && !validateNumericField(bathrooms, 'Bathrooms', 0, 50)) {
+            isValid = false;
+        }
+        
+        if (sizeSqft && !validateNumericField(sizeSqft, 'Size (sqft)', 1)) {
+            isValid = false;
+        }
+        
+        // Balconies is optional but if filled, must be numeric
+        if (balconies && balconies.value.trim()) {
+            if (!validateNumericField(balconies, 'Balconies', 0, 20)) {
+                isValid = false;
+            }
+        } else if (balconies) {
+            clearFieldError(balconies);
+        }
+    }
+    
+    // Step 4: Rent & Contact
+    if (stepIndex === 3) {
+        const monthlyRent = document.getElementById('id_monthly_rent');
+        const advancePayment = document.getElementById('id_advance_payment');
+        const contactPhone = document.getElementById('id_contact_phone');
+        const contactEmail = document.getElementById('id_contact_email');
+        const availableFrom = document.getElementById('id_available_from');
+        
+        // Monthly rent allows decimals (for BDT amounts)
+        if (monthlyRent && !validateNumericField(monthlyRent, 'Monthly rent', 1, null, true)) {
+            isValid = false;
+        }
+        
+        // Advance payment is optional but if filled, must be numeric (allows decimals)
+        if (advancePayment && advancePayment.value.trim()) {
+            if (!validateNumericField(advancePayment, 'Advance payment', 0, null, true)) {
+                isValid = false;
+            }
+        } else if (advancePayment) {
+            clearFieldError(advancePayment);
+        }
+        
+        if (contactPhone && !validatePhone(contactPhone)) {
+            isValid = false;
+        }
+        
+        if (contactEmail && !validateEmail(contactEmail)) {
+            isValid = false;
+        }
+        
+        if (availableFrom && !validateDate(availableFrom)) {
+            isValid = false;
+        }
+    }
+    
+    // Step 5: Images (optional, no strict validation)
+    if (stepIndex === 4) {
+        // Images are optional, no validation needed
+        isValid = true;
+    }
+    
+    // Show general error message if validation failed
+    if (!isValid) {
+        const errorMsg = document.createElement('div');
+        errorMsg.className = 'step-validation-error';
+        errorMsg.textContent = 'Please correct the errors above before proceeding.';
+        errorMsg.style.cssText = 'background: rgba(239, 68, 68, 0.2); color: #fca5a5; padding: 1rem; border-radius: 8px; margin-top: 1rem; border-left: 4px solid #ef4444;';
+        
+        // Remove existing error message if any
+        const existingError = formStep.querySelector('.step-validation-error');
+        if (existingError) {
+            existingError.remove();
+        }
+        
+        formStep.querySelector('.form-step-header').after(errorMsg);
+        
+        // Scroll to first error
+        setTimeout(() => {
+            const firstError = formStep.querySelector('.error');
+            if (firstError) {
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstError.focus();
+            }
+        }, 100);
+    } else {
+        // Remove general error message if validation passed
+        const existingError = formStep.querySelector('.step-validation-error');
+        if (existingError) {
+            existingError.remove();
+        }
+    }
+    
+    return isValid;
+}
+
+// Handle form submit
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('propertyForm');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    if (form && submitBtn) {
+        // Add click handler to submit button as backup
+        submitBtn.addEventListener('click', function(e) {
+            // Don't prevent default - let form submit naturally
+        });
+        
+        form.addEventListener('submit', function(e) {
+            const divisionSelect = document.getElementById('division');
+            const districtSelect = document.getElementById('district');
+            const areaSelect = document.getElementById('area');
+            const subAreaSelect = document.getElementById('sub_area');
+            
+            // Validate required location fields
+            if (!divisionSelect || !divisionSelect.value) {
+                e.preventDefault();
+                e.stopPropagation();
+                alert('Please select Division before submitting.');
+                showStep(1);
+                return false;
+            }
+            
+            if (!districtSelect || !districtSelect.value) {
+                e.preventDefault();
+                e.stopPropagation();
+                alert('Please select District before submitting.');
+                showStep(1);
+                return false;
+            }
+            
+            if (!areaSelect || !areaSelect.value) {
+                e.preventDefault();
+                e.stopPropagation();
+                alert('Please select Area/Thana before submitting.');
+                showStep(1);
+                return false;
+            }
+            
+            // Ensure sub_area is set (either from selection or will be handled by backend)
+            const hiddenSubArea = document.querySelector('input[name="sub_area"][type="hidden"]');
+            if (subAreaSelect && subAreaSelect.value) {
+                if (hiddenSubArea) {
+                    hiddenSubArea.value = subAreaSelect.value;
+                } else {
+                    // Create hidden input for sub_area
+                    const hiddenInput = document.createElement('input');
+                    hiddenInput.type = 'hidden';
+                    hiddenInput.name = 'sub_area';
+                    hiddenInput.value = subAreaSelect.value;
+                    form.appendChild(hiddenInput);
+                }
+            }
+            
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span>⏳</span> Updating...';
+            
+            // Clear saved step from localStorage on form submit
+            localStorage.removeItem(storageKey);
+            
+            // Don't prevent default - allow form to submit
+            // Form will submit normally if we reach here
+        });
+    }
+});
+
+// Image preview function
+function previewImage(input, previewId) {
+    const preview = document.getElementById(previewId);
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            const label = input.closest('.image-upload-area').querySelector('.image-upload-label');
+            if (label) {
+                label.style.display = 'none';
+            }
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+// Function to remove image (mark for deletion and instantly remove from UI)
+function removeImage(deleteBtn, previewId, formPrefix) {
+    // Get the image card container
+    const imageCard = deleteBtn ? deleteBtn.closest('.image-upload-card') : null;
+    if (!imageCard) {
+        console.error('Could not find image card container');
+        return;
+    }
+    
+    const preview = document.getElementById(previewId);
+    const imageUploadArea = preview ? preview.closest('.image-upload-area') : null;
+    const imageUploadLabel = imageUploadArea ? imageUploadArea.querySelector('.image-upload-label') : null;
+    const fileInput = imageUploadArea ? imageUploadArea.querySelector('.image-file-input') : null;
+    
+    // Find the DELETE input using the form prefix
+    let deleteInput = null;
+    if (formPrefix) {
+        deleteInput = document.getElementById(`id_${formPrefix}-DELETE`);
+    }
+    
+    // Fallback: search within the image card
+    if (!deleteInput) {
+        const captionField = imageCard.querySelector('.image-caption-field');
+        if (captionField) {
+            deleteInput = captionField.querySelector('input[name*="DELETE"]');
+        }
+    }
+    
+    if (!deleteInput) {
+        console.error('DELETE field not found for form prefix:', formPrefix);
+        return;
+    }
+    
+    // Mark the image for deletion
+    deleteInput.value = 'on';
+    deleteInput.checked = true; // In case it's a checkbox
+    
+    // Trigger change event
+    deleteInput.dispatchEvent(new Event('change', { bubbles: true }));
+    
+    // Clear the file input
+    if (fileInput) {
+        fileInput.value = '';
+    }
+    
+    // Hide the preview image
+    if (preview) {
+        preview.style.display = 'none';
+        preview.src = '';
+        preview.removeAttribute('src');
+    }
+    
+    // Remove the delete button
+    if (deleteBtn) {
+        deleteBtn.remove();
+    }
+    
+    // Show the upload label again
+    if (imageUploadLabel) {
+        imageUploadLabel.style.display = 'flex';
+    }
+    
+    // Clear the caption field
+    const captionInput = imageCard.querySelector('.image-caption-field input[type="text"]');
+    if (captionInput) {
+        captionInput.value = '';
+    }
+}
+
+// Category change handler - filters property types
+function handleCategoryChange() {
+    const categorySelect = document.getElementById('id_category');
+    const propertyTypeWrapper = document.getElementById('property-type-wrapper');
+    const propertyTypeButtons = document.querySelectorAll('.property-type-btn');
+    const propertyTypeInput = document.getElementById('id_property_type');
+    
+    if (!categorySelect || !propertyTypeWrapper) return;
+    
+    const selectedCategory = categorySelect.value;
+    
+    if (selectedCategory) {
+        // Show property type section
+        propertyTypeWrapper.style.display = 'block';
+        
+        // Filter property types based on category
+        propertyTypeButtons.forEach(btn => {
+            const btnCategory = btn.getAttribute('data-category');
+            if (selectedCategory === 'MIXED' || btnCategory === selectedCategory) {
+                btn.style.display = 'flex';
+            } else {
+                btn.style.display = 'none';
+                // Remove active state if hidden
+                btn.classList.remove('active');
+            }
+        });
+        
+        // Don't clear property type if it's marked as preserved (edit mode)
+        if (propertyTypeInput && propertyTypeInput.dataset.preserveEditValue === 'true') {
+            // This is edit mode - preserve the value and check if button should be visible
+            const currentValue = propertyTypeInput.value;
+            if (currentValue) {
+                const currentBtn = document.querySelector(`.property-type-btn[data-value="${currentValue}"]`);
+                if (currentBtn) {
+                    const btnCategory = currentBtn.getAttribute('data-category');
+                    // If property type matches category or category is MIXED, preserve it
+                    if (selectedCategory === 'MIXED' || btnCategory === selectedCategory) {
+                        // Don't clear - preserve for edit mode
+                        return;
+                    }
+                }
+            }
+        }
+        
+        // Only clear if not in edit mode preservation
+        if (propertyTypeInput && propertyTypeInput.dataset.preserveEditValue !== 'true') {
+            propertyTypeInput.value = '';
+        }
+        
+        // Clear any validation errors
+        const errorDiv = propertyTypeWrapper.querySelector('.field-error');
+        if (errorDiv) {
+            errorDiv.remove();
+        }
+    } else {
+        // Hide property type section if no category selected
+        propertyTypeWrapper.style.display = 'none';
+        if (propertyTypeInput) {
+            propertyTypeInput.value = '';
+        }
+    }
+}
+
+// Property Type Selection
+function selectPropertyType(button, value) {
+    // Remove active class from all buttons (including hidden ones)
+    document.querySelectorAll('.property-type-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // Add active class to clicked button
+    button.classList.add('active');
+    
+    // Set the hidden input value
+    const propertyTypeInput = document.getElementById('id_property_type');
+    if (propertyTypeInput) {
+        propertyTypeInput.value = value;
+    }
+    
+    // Clear any validation errors
+    const wrapper = button.closest('.form-field-wrapper');
+    if (wrapper) {
+        const errorDiv = wrapper.querySelector('.field-error');
+        if (errorDiv) {
+            errorDiv.remove();
+        }
+    }
+}
+
+// Load divisions for form on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadDivisionsForForm();
+    
+    // FIRST: Set initial property type BEFORE category handler runs (for edit mode)
+    const hiddenInput = document.getElementById('id_property_type');
+    const initialPropertyType = {% if property.property_type %}'{{ property.property_type }}'{% else %}''{% endif %};
+    if (initialPropertyType && hiddenInput) {
+        // Mark as preserved for edit mode - this MUST happen before handleCategoryChange runs
+        hiddenInput.dataset.preserveEditValue = 'true';
+        hiddenInput.value = initialPropertyType;
+    }
+    
+    // THEN: Add category change listener and trigger it
+    const categorySelect = document.getElementById('id_category');
+    if (categorySelect) {
+        categorySelect.addEventListener('change', handleCategoryChange);
+        
+        // Trigger initial filter if category is already selected (for edit mode)
+        if (categorySelect.value) {
+            handleCategoryChange();
+        }
+    }
+    
+    // FINALLY: Activate the property type button after category handler completes
+    if (initialPropertyType) {
+        setTimeout(function() {
+            // Re-set value in case (shouldn't be needed now, but safety check)
+            if (hiddenInput && !hiddenInput.value) {
+                hiddenInput.value = initialPropertyType;
+                hiddenInput.dataset.preserveEditValue = 'true';
+            }
+            
+            // Activate the corresponding button
+            const activeBtn = document.querySelector(`.property-type-btn[data-value="${initialPropertyType}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+                // Ensure hidden input is still set
+                if (hiddenInput) {
+                    hiddenInput.value = initialPropertyType;
+                }
+            }
+        }, 100);
+    }
+});
+
+// Load Divisions for Form
+function loadDivisionsForForm() {
+    fetch('/api/locations/divisions/')
+        .then(response => response.json())
+        .then(data => {
+            const divisionSelect = document.getElementById('division');
+            if (divisionSelect) {
+                const divisions = data.results || data;
+                const initialDivisionId = {% if property.sub_area and property.sub_area.area and property.sub_area.area.district and property.sub_area.area.district.division %}'{{ property.sub_area.area.district.division.id }}'{% else %}''{% endif %};
+                divisions.forEach(division => {
+                    const option = document.createElement('option');
+                    option.value = division.id;
+                    option.textContent = division.name;
+                    if (initialDivisionId && division.id == initialDivisionId) {
+                        option.selected = true;
+                    }
+                    divisionSelect.appendChild(option);
+                });
+                
+                // If initial division is set, load its districts
+                if (initialDivisionId) {
+                    loadDistrictsForForm(initialDivisionId);
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error loading divisions:', error);
+        });
+}
+
+// Load Districts based on Division for Form
+function loadDistrictsForForm(divisionId) {
+    const districtSelect = document.getElementById('district');
+    const areaSelect = document.getElementById('area');
+    const subAreaSelect = document.getElementById('sub_area');
+    
+    if (!divisionId) {
+        districtSelect.disabled = true;
+        districtSelect.innerHTML = '<option value="">Select division first</option>';
+        areaSelect.disabled = true;
+        areaSelect.innerHTML = '<option value="">Select district first</option>';
+        subAreaSelect.disabled = true;
+        subAreaSelect.innerHTML = '<option value="">Select area first (Optional)</option>';
+        return;
+    }
+    
+    fetch(`/api/locations/districts/?division=${divisionId}`)
+        .then(response => response.json())
+        .then(data => {
+            districtSelect.disabled = false;
+            districtSelect.innerHTML = '<option value="">Select district</option>';
+            const districts = data.results || data;
+            const initialDistrictId = {% if property.sub_area and property.sub_area.area and property.sub_area.area.district %}'{{ property.sub_area.area.district.id }}'{% else %}''{% endif %};
+            districts.forEach(district => {
+                const option = document.createElement('option');
+                option.value = district.id;
+                option.textContent = district.name;
+                if (initialDistrictId && district.id == initialDistrictId) {
+                    option.selected = true;
+                }
+                districtSelect.appendChild(option);
+            });
+            
+            // If initial district is set, load its areas
+            if (initialDistrictId) {
+                loadAreasForForm(initialDistrictId);
+            } else {
+                // Reset area and subarea selects
+                areaSelect.disabled = true;
+                areaSelect.innerHTML = '<option value="">Select district first</option>';
+                subAreaSelect.disabled = true;
+                subAreaSelect.innerHTML = '<option value="">Select area first (Optional)</option>';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading districts:', error);
+        });
+}
+
+// Load Areas based on District for Form
+function loadAreasForForm(districtId) {
+    const areaSelect = document.getElementById('area');
+    const subAreaSelect = document.getElementById('sub_area');
+    
+    if (!districtId) {
+        areaSelect.disabled = true;
+        areaSelect.innerHTML = '<option value="">Select district first</option>';
+        subAreaSelect.disabled = true;
+        subAreaSelect.innerHTML = '<option value="">Select area first (Optional)</option>';
+        return;
+    }
+    
+    fetch(`/api/locations/areas/?district=${districtId}`)
+        .then(response => response.json())
+        .then(data => {
+            areaSelect.disabled = false;
+            areaSelect.innerHTML = '<option value="">Select area</option>';
+            const areas = data.results || data;
+            const initialAreaId = {% if property.sub_area and property.sub_area.area %}'{{ property.sub_area.area.id }}'{% else %}''{% endif %};
+            areas.forEach(area => {
+                const option = document.createElement('option');
+                option.value = area.id;
+                option.textContent = area.name;
+                if (initialAreaId && area.id == initialAreaId) {
+                    option.selected = true;
+                }
+                areaSelect.appendChild(option);
+            });
+            
+            // If initial area is set, load its sub areas
+            if (initialAreaId) {
+                loadSubAreasForForm(initialAreaId);
+            } else {
+                // Reset subarea select
+                subAreaSelect.disabled = true;
+                subAreaSelect.innerHTML = '<option value="">Select area first (Optional)</option>';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading areas:', error);
+        });
+}
+
+// Load Sub Areas based on Area for Form
+function loadSubAreasForForm(areaId) {
+    const subAreaSelect = document.getElementById('sub_area');
+    
+    if (!areaId) {
+        subAreaSelect.disabled = true;
+        subAreaSelect.innerHTML = '<option value="">Select area first (Optional)</option>';
+        return;
+    }
+    
+    fetch(`/api/locations/sub-areas/?area=${areaId}`)
+        .then(response => response.json())
+        .then(data => {
+            subAreaSelect.disabled = false;
+            subAreaSelect.innerHTML = '<option value="">Select sub area (Optional)</option>';
+            const subAreas = data.results || data;
+            const initialSubAreaId = {% if property.sub_area %}'{{ property.sub_area.id }}'{% else %}''{% endif %};
+            subAreas.forEach(subArea => {
+                const option = document.createElement('option');
+                option.value = subArea.id;
+                option.textContent = subArea.name;
+                if (initialSubAreaId && subArea.id == initialSubAreaId) {
+                    option.selected = true;
+                    // Update hidden input as well
+                    const hiddenSubArea = document.querySelector('input[name="sub_area"][type="hidden"]');
+                    if (hiddenSubArea) {
+                        hiddenSubArea.value = subArea.id;
+                    }
+                }
+                subAreaSelect.appendChild(option);
+            });
+        })
+        .catch(error => {
+            console.error('Error loading sub areas:', error);
+        });
+}
+
+// Add shake animation for errors
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+        20%, 40%, 60%, 80% { transform: translateX(10px); }
+    }
+    
+    .modern-input.error,
+    .modern-property-form select.error,
+    .modern-property-form textarea.error {
+        border-color: #ef4444 !important;
+        box-shadow: 0 0 20px rgba(239, 68, 68, 0.4) !important;
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}
