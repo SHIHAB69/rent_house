@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Profile - RentHouse{% endblock %}
+{% block title %}Profile - Find My Home{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/auth.css' %}">
@@ -9,48 +9,75 @@
 
 {% block content %}
 <div class="profile-container">
-    <div class="profile-header">
-        {% if profile.profile_picture %}
-            <img src="{{ profile.profile_picture.url }}" alt="{{ user.username }}" class="profile-avatar">
-        {% else %}
-            <div class="profile-avatar" style="background-color: var(--primary-color); color: white; display: flex; align-items: center; justify-content: center; font-size: 3rem;">
-                {{ user.username|first|upper }}
+    <!-- Profile Header Card -->
+    <div class="profile-header-card">
+        <div class="profile-header-content">
+            <div class="profile-avatar-wrapper">
+                {% if profile.profile_picture %}
+                    <img src="{{ profile.profile_picture.url }}" alt="{{ user.username }}" class="profile-avatar-img">
+                {% else %}
+                    <div class="profile-avatar-placeholder">
+                        <span class="avatar-initial">{{ user.username|first|upper }}</span>
+                    </div>
+                {% endif %}
+                <div class="avatar-glow"></div>
             </div>
-        {% endif %}
-        <div class="profile-info">
-            <h2>{{ user.get_full_name|default:user.username }}</h2>
-            <p>{{ user.email }}</p>
-            <span class="profile-badge">{{ profile.get_user_type_display }}</span>
+            <div class="profile-header-info">
+                <h1 class="profile-name">{{ user.get_full_name|default:user.username }}</h1>
+                <p class="profile-email">
+                    <i class="fas fa-envelope"></i>
+                    {{ user.email }}
+                </p>
+                <div class="profile-badge-modern">
+                    <i class="fas fa-user-tag"></i>
+                    <span>{{ profile.get_user_type_display }}</span>
+                </div>
+            </div>
         </div>
     </div>
 
-    <div class="profile-form-card">
-        <form method="post" enctype="multipart/form-data">
+    <!-- Profile Form Card -->
+    <div class="profile-form-card-modern">
+        <form method="post" enctype="multipart/form-data" class="profile-form">
             {% csrf_token %}
             
             <!-- User Information Section -->
-            <div class="form-section">
-                <h3 class="form-section-title">User Information</h3>
-                
-                <div class="form-group">
-                    <label for="{{ form.email.id_for_label }}" class="form-label">Email</label>
-                    {{ form.email }}
-                    {% if form.email.errors %}
-                        <div class="form-error">{{ form.email.errors }}</div>
-                    {% endif %}
+            <div class="form-section-modern">
+                <div class="form-section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h3 class="form-section-title">User Information</h3>
                 </div>
+                
+                <div class="form-fields-grid">
+                    <div class="form-group-modern">
+                        <label for="{{ form.email.id_for_label }}" class="form-label-modern">
+                            <i class="fas fa-envelope"></i>
+                            Email Address
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <div class="form-error">{{ form.email.errors }}</div>
+                        {% endif %}
+                    </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="{{ form.first_name.id_for_label }}" class="form-label">First Name</label>
+                    <div class="form-group-modern">
+                        <label for="{{ form.first_name.id_for_label }}" class="form-label-modern">
+                            <i class="fas fa-user"></i>
+                            First Name
+                        </label>
                         {{ form.first_name }}
                         {% if form.first_name.errors %}
                             <div class="form-error">{{ form.first_name.errors }}</div>
                         {% endif %}
                     </div>
 
-                    <div class="form-group">
-                        <label for="{{ form.last_name.id_for_label }}" class="form-label">Last Name</label>
+                    <div class="form-group-modern">
+                        <label for="{{ form.last_name.id_for_label }}" class="form-label-modern">
+                            <i class="fas fa-user"></i>
+                            Last Name
+                        </label>
                         {{ form.last_name }}
                         {% if form.last_name.errors %}
                             <div class="form-error">{{ form.last_name.errors }}</div>
@@ -60,65 +87,149 @@
             </div>
 
             <!-- Profile Information Section -->
-            <div class="form-section">
-                <h3 class="form-section-title">Profile Information</h3>
+            <div class="form-section-modern">
+                <div class="form-section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                    <h3 class="form-section-title">Profile Information</h3>
+                </div>
                 
-                <div class="form-group">
-                    <label for="{{ form.user_type.id_for_label }}" class="form-label">User Type</label>
-                    {{ form.user_type }}
-                    {% if form.user_type.errors %}
-                        <div class="form-error">{{ form.user_type.errors }}</div>
-                    {% endif %}
-                    <div class="form-help">Choose whether you want to rent out properties, look for rent, or both</div>
-                </div>
+                <div class="form-fields-grid">
+                    <div class="form-group-modern">
+                        <label for="{{ form.user_type.id_for_label }}" class="form-label-modern">
+                            <i class="fas fa-user-tag"></i>
+                            User Type
+                        </label>
+                        {{ form.user_type }}
+                        {% if form.user_type.errors %}
+                            <div class="form-error">{{ form.user_type.errors }}</div>
+                        {% endif %}
+                        <div class="form-help-modern">
+                            <i class="fas fa-info-circle"></i>
+                            Choose whether you want to rent out properties, look for rent, or both
+                        </div>
+                    </div>
 
-                <div class="form-group">
-                    <label for="{{ form.profile_picture.id_for_label }}" class="form-label">Profile Picture</label>
-                    {{ form.profile_picture }}
-                    {% if form.profile_picture.errors %}
-                        <div class="form-error">{{ form.profile_picture.errors }}</div>
-                    {% endif %}
-                </div>
+                    <div class="form-group-modern form-group-full">
+                        <label for="{{ form.profile_picture.id_for_label }}" class="form-label-modern">
+                            <i class="fas fa-image"></i>
+                            Profile Picture
+                        </label>
+                        <div class="file-upload-wrapper">
+                            <div class="file-upload-preview">
+                                {% if profile.profile_picture %}
+                                    <img src="{{ profile.profile_picture.url }}" alt="Current profile picture" id="profile-preview" class="profile-preview-img">
+                                {% else %}
+                                    <div class="file-upload-placeholder">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        <span>No image selected</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <label for="{{ form.profile_picture.id_for_label }}" class="file-upload-btn">
+                                <i class="fas fa-upload"></i>
+                                Choose File
+                            </label>
+                            {{ form.profile_picture }}
+                            <span class="file-name" id="file-name">No file chosen</span>
+                        </div>
+                        {% if form.profile_picture.errors %}
+                            <div class="form-error">{{ form.profile_picture.errors }}</div>
+                        {% endif %}
+                    </div>
 
-                <div class="form-group">
-                    <label for="{{ form.phone_number.id_for_label }}" class="form-label">Phone Number</label>
-                    {{ form.phone_number }}
-                    {% if form.phone_number.errors %}
-                        <div class="form-error">{{ form.phone_number.errors }}</div>
-                    {% endif %}
-                </div>
+                    <div class="form-group-modern">
+                        <label for="{{ form.phone_number.id_for_label }}" class="form-label-modern">
+                            <i class="fas fa-phone"></i>
+                            Phone Number
+                        </label>
+                        {{ form.phone_number }}
+                        {% if form.phone_number.errors %}
+                            <div class="form-error">{{ form.phone_number.errors }}</div>
+                        {% endif %}
+                    </div>
 
-                <div class="form-group">
-                    <label for="{{ form.alternative_phone.id_for_label }}" class="form-label">Alternative Phone (Optional)</label>
-                    {{ form.alternative_phone }}
-                    {% if form.alternative_phone.errors %}
-                        <div class="form-error">{{ form.alternative_phone.errors }}</div>
-                    {% endif %}
-                </div>
+                    <div class="form-group-modern">
+                        <label for="{{ form.alternative_phone.id_for_label }}" class="form-label-modern">
+                            <i class="fas fa-phone-alt"></i>
+                            Alternative Phone <span class="optional-badge">Optional</span>
+                        </label>
+                        {{ form.alternative_phone }}
+                        {% if form.alternative_phone.errors %}
+                            <div class="form-error">{{ form.alternative_phone.errors }}</div>
+                        {% endif %}
+                    </div>
 
-                <div class="form-group">
-                    <label for="{{ form.date_of_birth.id_for_label }}" class="form-label">Date of Birth (Optional)</label>
-                    {{ form.date_of_birth }}
-                    {% if form.date_of_birth.errors %}
-                        <div class="form-error">{{ form.date_of_birth.errors }}</div>
-                    {% endif %}
-                </div>
+                    <div class="form-group-modern">
+                        <label for="{{ form.date_of_birth.id_for_label }}" class="form-label-modern">
+                            <i class="fas fa-calendar"></i>
+                            Date of Birth <span class="optional-badge">Optional</span>
+                        </label>
+                        {{ form.date_of_birth }}
+                        {% if form.date_of_birth.errors %}
+                            <div class="form-error">{{ form.date_of_birth.errors }}</div>
+                        {% endif %}
+                    </div>
 
-                <div class="form-group">
-                    <label for="{{ form.bio.id_for_label }}" class="form-label">Bio (Optional)</label>
-                    {{ form.bio }}
-                    {% if form.bio.errors %}
-                        <div class="form-error">{{ form.bio.errors }}</div>
-                    {% endif %}
+                    <div class="form-group-modern form-group-full">
+                        <label for="{{ form.bio.id_for_label }}" class="form-label-modern">
+                            <i class="fas fa-align-left"></i>
+                            Bio <span class="optional-badge">Optional</span>
+                        </label>
+                        {{ form.bio }}
+                        {% if form.bio.errors %}
+                            <div class="form-error">{{ form.bio.errors }}</div>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
 
-            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
-                <a href="{% url 'listings:property_list' %}" class="btn btn-outline">Cancel</a>
-                <button type="submit" class="btn btn-primary">Update Profile</button>
+            <!-- Form Actions -->
+            <div class="form-actions-modern">
+                <a href="{% url 'listings:property_list' %}" class="btn btn-outline">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    Update Profile
+                </button>
             </div>
         </form>
     </div>
 </div>
+
+<script>
+    // File upload preview
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileInput = document.querySelector('input[type="file"]');
+        const fileName = document.getElementById('file-name');
+        const previewImg = document.getElementById('profile-preview');
+        const placeholder = document.querySelector('.file-upload-placeholder');
+        
+        if (fileInput) {
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    fileName.textContent = file.name;
+                    
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        if (previewImg) {
+                            previewImg.src = e.target.result;
+                            previewImg.style.display = 'block';
+                        } else if (placeholder) {
+                            placeholder.innerHTML = `<img src="${e.target.result}" alt="Preview" class="profile-preview-img" style="display: block;">`;
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    fileName.textContent = 'No file chosen';
+                }
+            });
+        }
+    });
+</script>
 {% endblock %}
 
