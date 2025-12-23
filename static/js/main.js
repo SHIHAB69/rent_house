@@ -12,7 +12,47 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Load divisions for search modal
     loadDivisions();
+
+    // Smooth dropdown menu handling
+    initSmoothDropdown();
 });
+
+// Smooth dropdown menu with delay
+function initSmoothDropdown() {
+    const dropdowns = document.querySelectorAll('.nav-dropdown');
+    
+    dropdowns.forEach(dropdown => {
+        let hideTimeout;
+        const menu = dropdown.querySelector('.dropdown-menu');
+        
+        // Show dropdown on mouse enter
+        dropdown.addEventListener('mouseenter', function() {
+            clearTimeout(hideTimeout);
+            dropdown.classList.add('dropdown-open');
+        });
+        
+        // Hide dropdown on mouse leave with delay
+        dropdown.addEventListener('mouseleave', function() {
+            hideTimeout = setTimeout(() => {
+                dropdown.classList.remove('dropdown-open');
+            }, 150); // 150ms delay before hiding
+        });
+        
+        // Keep dropdown open when hovering over menu
+        if (menu) {
+            menu.addEventListener('mouseenter', function() {
+                clearTimeout(hideTimeout);
+                dropdown.classList.add('dropdown-open');
+            });
+            
+            menu.addEventListener('mouseleave', function() {
+                hideTimeout = setTimeout(() => {
+                    dropdown.classList.remove('dropdown-open');
+                }, 150);
+            });
+        }
+    });
+}
 
 // Search Modal Functions
 function openSearchModal() {
