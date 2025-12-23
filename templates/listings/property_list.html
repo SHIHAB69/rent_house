@@ -144,6 +144,9 @@
                             <div class="featured-badge"><i class="fas fa-bolt"></i></div>
                         </div>
                         <div class="property-card-body">
+                            <div class="property-card-date">
+                                <i class="fas fa-clock"></i> {{ property.created_at|date:"M d, Y" }}
+                            </div>
                             <h3 class="property-card-title">{{ property.title|truncatewords:8 }}</h3>
                             <div class="property-card-location">
                                 <i class="fas fa-map-marker-alt"></i> {{ property.sub_area.name }}, {{ property.sub_area.area.name }}
@@ -193,6 +196,9 @@
                         {% endif %}
                     </div>
                     <div class="property-card-body">
+                        <div class="property-card-date">
+                            <i class="fas fa-clock"></i> {{ property.created_at|date:"M d, Y" }}
+                        </div>
                         <h3 class="property-card-title">{{ property.title }}</h3>
                         <div class="property-card-location">
                             <i class="fas fa-map-marker-alt"></i> {{ property.sub_area.area.name }}, {{ property.sub_area.area.district.name }}

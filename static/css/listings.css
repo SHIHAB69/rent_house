@@ -177,6 +177,7 @@
     margin-bottom: 0.5rem;
     color: var(--text-primary);
     line-height: 1.3;
+    padding-right: 120px;
 }
 
 .property-card-location i {
@@ -187,10 +188,31 @@
 .property-card-location {
     color: var(--text-secondary);
     font-size: 0.875rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0.5rem;
     display: flex;
     align-items: center;
     gap: 0.5rem;
+}
+
+.property-card-date {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    opacity: 0.4;
+    font-style: italic;
+    z-index: 2;
+    text-align: right;
+}
+
+.property-card-date i {
+    color: var(--primary-color);
+    font-size: 0.7rem;
+    opacity: 0.5;
 }
 
 .property-card-price {
@@ -544,5 +566,15 @@
     
     .property-gallery-main {
         height: 300px;
+    }
+    
+    .property-card-title {
+        padding-right: 100px;
+    }
+    
+    .property-card-date {
+        font-size: 0.7rem;
+        top: 1.25rem;
+        right: 1.25rem;
     }
 }
