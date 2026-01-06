@@ -223,8 +223,16 @@
     text-shadow: 0 0 10px rgba(0, 188, 212, 0.5);
 }
 
+.property-card-tolet {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+    opacity: 0.8;
+}
+
 .property-card-details {
     display: flex;
+    flex-wrap: nowrap;
     gap: 1.5rem;
     color: var(--text-secondary);
     font-size: 0.875rem;
@@ -237,6 +245,8 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .property-card-badge {

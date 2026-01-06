@@ -9,25 +9,33 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from accounts.models import UserProfile
 from .models import Property, PropertyImage
 from .forms import PropertyCreateForm, PropertyUpdateForm, PropertyImageFormSet
+import re
 
 
 def property_list_view(request):
     """List all properties with pagination and filtering"""
     properties = Property.objects.filter(status='AVAILABLE').order_by('-is_featured', '-created_at')
     
-    # Search by Property ID
-    property_id = request.GET.get('property_id', '')
-    if property_id:
-        properties = properties.filter(property_id__icontains=property_id)
-    
-    # Search functionality
-    search_query = request.GET.get('search', '')
+    # Text-based keyword search using regex (searches in title, description, address, and property_id)
+    search_query = request.GET.get('search', '').strip()
     if search_query:
-        properties = properties.filter(
-            Q(title__icontains=search_query) |
-            Q(description__icontains=search_query) |
-            Q(short_address__icontains=search_query)
-        )
+        # Split search query into individual keywords (split by whitespace)
+        keywords = [keyword.strip() for keyword in search_query.split() if keyword.strip()]
+        
+        if keywords:
+            # Escape special regex characters in each keyword and join with '|' (OR operator)
+            # This creates a pattern like: (keyword1|keyword2|keyword3)
+            escaped_keywords = [re.escape(keyword) for keyword in keywords]
+            regex_pattern = '|'.join(escaped_keywords)
+            
+            # Use regex to match any of the keywords in any of the fields
+            # __iregex performs case-insensitive regex matching
+            properties = properties.filter(
+                Q(title__iregex=regex_pattern) |
+                Q(description__iregex=regex_pattern) |
+                Q(short_address__iregex=regex_pattern) |
+                Q(property_id__iregex=regex_pattern)
+            )
     
     # Filter by property type
     property_type = request.GET.get('property_type', '')
@@ -109,7 +117,6 @@ def property_list_view(request):
         'max_rent': max_rent,
         'min_price': min_rent,
         'price_sort': price_sort,
-        'property_id': property_id,
         'property_types': Property.PROPERTY_TYPE_CHOICES,
         'featured_properties': featured_properties,
         'division_id': division_id,
@@ -589,19 +596,29 @@ def property_search_view(request):
     properties = Property.objects.filter(status='AVAILABLE')
     
     # Get filter parameters
-    search_query = request.GET.get('q', '')
+    search_query = request.GET.get('q', '').strip()
     property_type = request.GET.get('type', '')
     min_rent = request.GET.get('min_rent', '')
     max_rent = request.GET.get('max_rent', '')
     sub_area_id = request.GET.get('sub_area', '')
     
-    # Apply filters
+    # Apply filters with regex-based keyword search
     if search_query:
-        properties = properties.filter(
-            Q(title__icontains=search_query) |
-            Q(description__icontains=search_query) |
-            Q(short_address__icontains=search_query)
-        )
+        # Split search query into individual keywords
+        keywords = [keyword.strip() for keyword in search_query.split() if keyword.strip()]
+        
+        if keywords:
+            # Escape special regex characters and create OR pattern
+            escaped_keywords = [re.escape(keyword) for keyword in keywords]
+            regex_pattern = '|'.join(escaped_keywords)
+            
+            # Use regex to match any of the keywords
+            properties = properties.filter(
+                Q(title__iregex=regex_pattern) |
+                Q(description__iregex=regex_pattern) |
+                Q(short_address__iregex=regex_pattern) |
+                Q(property_id__iregex=regex_pattern)
+            )
     
     if property_type:
         properties = properties.filter(property_type=property_type)

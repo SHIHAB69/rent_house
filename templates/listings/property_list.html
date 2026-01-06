@@ -152,6 +152,7 @@
                                 <i class="fas fa-map-marker-alt"></i> {{ property.sub_area.name }}, {{ property.sub_area.area.name }}
                             </div>
                             <div class="property-card-price">৳{{ property.monthly_rent|floatformat:0 }}/month</div>
+                            <div class="property-card-tolet">To-let from: {{ property.available_from|date:"F Y" }}</div>
                             <span class="property-card-badge">{{ property.get_property_type_display }}</span>
                             <div class="property-card-details">
                                 <div class="property-card-detail">

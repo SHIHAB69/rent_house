@@ -16,6 +16,7 @@
             {{ property.sub_area.area.name }}, {{ property.sub_area.area.district.name }}
         </div>
         <div class="property-detail-price">৳{{ property.monthly_rent|floatformat:0 }}/month</div>
+        <div class="property-card-tolet">To-let from: {{ property.available_from|date:"F Y" }}</div>
         <span class="property-card-badge">{{ property.get_property_type_display }}</span>
     </div>
 

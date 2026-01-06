@@ -131,14 +131,14 @@
             </div>
             
             <form method="get" action="{% url 'listings:property_list' %}" class="search-modal-form">
-                <!-- Property ID Search -->
+                <!-- Keyword Search -->
                 <div class="search-modal-section">
                     <div class="property-id-search">
                         <input type="text" 
-                               name="property_id" 
-                               id="modal-property-id" 
+                               name="search" 
+                               id="modal-search-keywords" 
                                class="search-modal-input" 
-                               placeholder="Property ID..">
+                               placeholder="Search by keywords (title, description, address, or property ID)...">
                         <button type="submit" class="search-modal-search-btn">
                             <span>🔍</span>
                         </button>
